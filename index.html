@@ -64,6 +64,18 @@ body{
   box-shadow:inset 0 0 0 3px #2b1a0c, 0 12px 26px rgba(70,45,20,.22);
   flex:none;
 }
+.decoLayer{position:absolute;inset:0;pointer-events:none}
+.deco{position:absolute;pointer-events:none;display:block}
+.deco svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.decoMound{position:absolute;pointer-events:none;border-radius:50%;
+  background:linear-gradient(180deg,#7d5731 0%,#5d3d1d 72%,#4a2f14 100%);
+  box-shadow:inset 0 1px 0 rgba(255,214,160,.16);opacity:.95}
+.strata.cool{background:linear-gradient(180deg,rgba(150,190,255,0) 0%,rgba(162,198,255,.05) 45%,rgba(150,190,255,0) 100%)}
+.rootNet{position:absolute;pointer-events:none}
+.rootNet svg{display:block;width:100%;height:100%}
+.vein{position:absolute;height:2px;pointer-events:none;border-radius:2px;
+  background:linear-gradient(90deg,rgba(255,214,150,0) 0%,rgba(255,218,160,.78) 50%,rgba(255,214,150,0) 100%);
+  box-shadow:0 0 6px rgba(255,205,140,.35)}
 #scene::before{
   content:"";position:absolute;inset:0;pointer-events:none;
   opacity:.6;
@@ -347,6 +359,109 @@ var ART = {
     +'</svg>'
 };
 
+
+/* ---------- scenery (decorative, never tappable) ----------
+   Flat props scattered through the dirt so the cave reads full.
+   Muted, small and partly buried on purpose: nothing here may look
+   like a root, a gem or a shard, and none of it takes a tap. */
+var SCENERY = {
+  jar:'<svg viewBox="0 0 100 100" aria-hidden="true">'
+    +'<path d="M30 30 h40 v9 h-40 z" fill="#8a573a"/>'
+    +'<path d="M33 39 c-5 11 -7 24 -4 35 c2 8 10 13 21 13 c11 0 19 -5 21 -13 c3 -11 1 -24 -4 -35 z" fill="#a9714b"/>'
+    +'<path d="M50 39 c-7 12 -8 26 -6 44 c-7 -3 -11 -10 -11 -19 c0 -11 4 -19 7 -25 z" fill="#8f5c3d"/>'
+    +'<ellipse cx="43" cy="58" rx="4" ry="8" fill="#c98a63" opacity="0.5"/>'
+    +'</svg>',
+  key:'<svg viewBox="0 0 100 100" aria-hidden="true">'
+    +'<circle cx="30" cy="50" r="15" fill="none" stroke="#c39a4e" stroke-width="9"/>'
+    +'<rect x="42" y="45" width="44" height="10" rx="5" fill="#c39a4e"/>'
+    +'<rect x="68" y="53" width="8" height="14" rx="3" fill="#b0873f"/>'
+    +'<rect x="81" y="53" width="7" height="11" rx="3" fill="#b0873f"/>'
+    +'</svg>',
+  coin:'<svg viewBox="0 0 100 100" aria-hidden="true">'
+    +'<ellipse cx="50" cy="52" rx="27" ry="25" fill="#b99148"/>'
+    +'<ellipse cx="50" cy="52" rx="18" ry="16" fill="none" stroke="#9a763a" stroke-width="4"/>'
+    +'<path d="M36 40 a20 18 0 0 1 13 -7" stroke="#d9b566" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.65"/>'
+    +'</svg>',
+  spoon:'<svg viewBox="0 0 100 100" aria-hidden="true">'
+    +'<path d="M22 26 c14 -6 26 2 26 14 c0 12 -10 20 -22 16 c-12 -4 -16 -24 -4 -30 z" fill="#8a5f3a"/>'
+    +'<path d="M26 30 c8 -3 15 2 15 10 c0 8 -6 13 -13 11 c-8 -3 -11 -18 -2 -21 z" fill="#a3764c"/>'
+    +'<rect x="41" y="52" width="10" height="34" rx="5" fill="#7d5432" transform="rotate(-24 46 69)"/>'
+    +'</svg>',
+  worm:'<svg viewBox="0 0 100 100" aria-hidden="true">'
+    +'<path d="M22 74 c0 -17 15 -23 27 -23 c13 0 24 -5 24 -19" stroke="#b98a6d" stroke-width="14" fill="none" stroke-linecap="round"/>'
+    +'<path d="M24 72 c0 -15 14 -20 25 -20 c13 0 22 -5 22 -17" stroke="#cfa68c" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.55"/>'
+    +'<circle cx="71" cy="32" r="2.4" fill="#4a3220"/>'
+    +'</svg>',
+  snail:'<svg viewBox="0 0 100 100" aria-hidden="true">'
+    +'<path d="M14 78 h68 c0 -7 -7 -12 -14 -12 H26 c-7 0 -12 5 -12 12 z" fill="#b09271"/>'
+    +'<path d="M24 68 l-6 -12" stroke="#b09271" stroke-width="4" stroke-linecap="round"/>'
+    +'<circle cx="52" cy="50" r="23" fill="#9c7f5a"/>'
+    +'<path d="M52 50 m0 -13 a13 13 0 1 1 -9 22 a9 9 0 1 1 7 -15" stroke="#7d6244" stroke-width="4" fill="none" stroke-linecap="round"/>'
+    +'</svg>',
+  fossil:'<svg viewBox="0 0 100 100" aria-hidden="true">'
+    +'<circle cx="50" cy="52" r="33" fill="#7a6e5c" opacity="0.2"/>'
+    +'<path d="M22 62 c0 -23 18 -40 39 -40 c19 0 27 15 21 27 c-6 13 -27 17 -35 8 c-6 -6 -2 -17 8 -19" stroke="#8a7c68" stroke-width="9" fill="none" stroke-linecap="round"/>'
+    +'</svg>',
+  bone:'<svg viewBox="0 0 100 100" aria-hidden="true">'
+    +'<rect x="27" y="44" width="46" height="12" rx="6" fill="#cdc1ab" transform="rotate(34 50 50)"/>'
+    +'<circle cx="27" cy="38" r="9" fill="#cdc1ab"/>'
+    +'<circle cx="37" cy="28" r="9" fill="#cdc1ab"/>'
+    +'<circle cx="73" cy="62" r="9" fill="#cdc1ab"/>'
+    +'<circle cx="63" cy="72" r="9" fill="#cdc1ab"/>'
+    +'</svg>',
+  shoe:'<svg viewBox="0 0 100 100" aria-hidden="true">'
+    +'<path d="M20 58 c0 -9 7 -14 16 -14 h8 c4 0 6 -4 9 -9 c4 -7 10 -9 17 -6 c11 4 16 13 16 23 c0 6 -5 9 -13 9 H29 c-6 0 -9 -2 -9 -6 z" fill="#6b4a30"/>'
+    +'<path d="M20 58 h66 c0 9 -5 13 -13 13 H31 c-7 0 -11 -4 -11 -13 z" fill="#4a3220"/>'
+    +'<circle cx="40" cy="54" r="3" fill="#8a6644"/>'
+    +'</svg>'
+};
+var SCENERY_KEYS = ['jar','key','coin','spoon','worm','snail','fossil','bone','shoe'];
+
+function buildScenery(layer, placements, fit, itemPx){
+  var count = 12 + (S.level % 4);   /* 12-15 props */
+  var centers = [];
+  for(var q=0;q<placements.length;q++){
+    centers.push({x:placements[q].xp/100*fit.w, y:placements[q].yp/100*fit.h});
+  }
+  var made = 0, tries = 0;
+  while(made < count && tries < count*16){
+    tries++;
+    var key = SCENERY_KEYS[Math.floor(Math.random()*SCENERY_KEYS.length)];
+    var size = 21 + Math.round(Math.random()*11);   /* 21-32px, always under the 51px items */
+    var xp = 7 + Math.random()*86;
+    var yp = 9 + Math.random()*82;
+    var px = xp/100*fit.w, py = yp/100*fit.h;
+    var clear = true;
+    for(var c=0;c<centers.length;c++){
+      var dx = centers[c].x - px, dy = centers[c].y - py;
+      if(Math.sqrt(dx*dx + dy*dy) < itemPx*0.74 + size*0.42){ clear = false; break; }
+    }
+    if(!clear) continue;
+
+    var d = el('i','deco');
+    d.style.left = xp.toFixed(1)+'%';
+    d.style.top = yp.toFixed(1)+'%';
+    d.style.width = size+'px';
+    d.style.height = size+'px';
+    d.style.transform = 'translate(-50%,-50%) rotate('+((Math.random()-0.5)*44).toFixed(0)+'deg)';
+    d.style.opacity = (0.86 + Math.random()*0.14).toFixed(2);
+    d.innerHTML = SCENERY[key];
+    layer.appendChild(d);
+
+    if(Math.random() < 0.45){
+      var m = el('i','decoMound');
+      m.style.width = Math.round(size*1.55)+'px';
+      m.style.height = Math.round(size*0.52)+'px';
+      m.style.left = xp.toFixed(1)+'%';
+      m.style.top = (yp + (size*0.30)/fit.h*100).toFixed(1)+'%';
+      m.style.transform = 'translate(-50%,-50%)';
+      layer.appendChild(m);
+    }
+    made++;
+  }
+  S.decoCount = made;
+}
+
 function sprite(kind){
   var url = SPRITES[kind];
   if(url) return '<img src="'+url+'" alt="" draggable="false">';
@@ -404,7 +519,7 @@ var flashRed  = null;
 var S = {
   level:0, moves:0, phase:'card',
   bins:[], items:[], rows:0, cols:4, maxLevel:0, adsWatched:0,
-  hintsUsed:0, interstitials:0, adMode:null
+  hintsUsed:0, interstitials:0, adMode:null, decoCount:0
 };
 
 /* ---------- helpers ---------- */
@@ -494,12 +609,12 @@ function buildScene(L){
   flashRed = el('i','flashRed');
   sceneEl.appendChild(flashRed);
 
-  /* strata bands */
-  for(var sb=0; sb<11; sb++){
-    var band = el('i','strata');
-    band.style.top = (2 + sb*9 + Math.random()*4).toFixed(1)+'%';
-    band.style.height = (4 + Math.random()*7).toFixed(1)+'%';
-    band.style.opacity = (0.45 + Math.random()*0.55).toFixed(2);
+  /* strata bands: alternating warm and cool seams so the soil reads layered */
+  for(var sb=0; sb<14; sb++){
+    var band = el('i', (sb % 3 === 2) ? 'strata cool' : 'strata');
+    band.style.top = (1.5 + sb*6.9 + Math.random()*3.4).toFixed(1)+'%';
+    band.style.height = (3.4 + Math.random()*6).toFixed(1)+'%';
+    band.style.opacity = (0.4 + Math.random()*0.5).toFixed(2);
     sceneEl.appendChild(band);
   }
   /* roots hanging from the ceiling */
@@ -528,6 +643,23 @@ function buildScene(L){
       sceneEl.appendChild(rh);
     }
   }
+  /* root networks crawling across the walls */
+  var NET = [[6,26,0.95],[93,42,0.85],[9,72,1.05],[89,84,0.9],[50,13,0.72],[27,52,0.62],[73,65,0.68],[16,44,0.55],[84,18,0.6]];
+  for(var nt=0; nt<NET.length; nt++){
+    var net = el('i','rootNet');
+    var ns = NET[nt][2];
+    net.style.left = NET[nt][0]+'%';
+    net.style.top = NET[nt][1]+'%';
+    net.style.width = Math.round(76*ns)+'px';
+    net.style.height = Math.round(84*ns)+'px';
+    net.style.transform = 'translate(-50%,-50%) rotate('+((Math.random()-0.5)*34).toFixed(0)+'deg)';
+    net.style.opacity = (0.24 + Math.random()*0.22).toFixed(2);
+    net.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">'
+      + '<path d="M50 1 V33 M50 33 C40 43 30 49 22 61 M50 33 C60 43 70 49 78 61 M22 61 C18 71 16 82 14 95 M78 61 C82 71 84 82 86 95 M50 33 C47 53 50 74 52 97" stroke="#7d5731" stroke-width="3.2" fill="none" stroke-linecap="round"/>'
+      + '<path d="M50 33 C40 43 30 49 22 61 M50 33 C60 43 70 49 78 61" stroke="#96693c" stroke-width="1.7" fill="none" stroke-linecap="round" opacity="0.65"/>'
+      + '</svg>';
+    sceneEl.appendChild(net);
+  }
   /* background rocks */
   var ROCKPOS = [[4,12,54],[93,26,38],[7,64,46],[91,78,60],[52,3,30],[46,96,34],[24,40,22],[70,58,26],
                  [16,88,30],[84,50,24],[35,8,20],[60,88,26],[3,44,26],[97,62,22],
@@ -543,9 +675,9 @@ function buildScene(L){
     sceneEl.appendChild(rock);
   }
   /* embedded stones */
-  for(var st=0; st<22; st++){
+  for(var st=0; st<34; st++){
     var stone = el('i','stone');
-    var sw = 7 + Math.random()*16;
+    var sw = 6 + Math.random()*28;
     stone.style.width = sw+'px';
     stone.style.height = (sw*0.62)+'px';
     stone.style.left = (2 + Math.random()*94).toFixed(1)+'%';
@@ -555,29 +687,65 @@ function buildScene(L){
     sceneEl.appendChild(stone);
   }
   /* cracks in the dirt */
-  for(var ck=0; ck<7; ck++){
+  for(var ck=0; ck<12; ck++){
     var cr = el('i','crack');
-    cr.style.left = (6 + Math.random()*84).toFixed(1)+'%';
-    cr.style.top = (10 + Math.random()*70).toFixed(1)+'%';
-    cr.style.width = (1.5 + Math.random()*1.5).toFixed(1)+'px';
-    cr.style.height = (18 + Math.random()*34).toFixed(0)+'px';
-    cr.style.transform = 'rotate('+((Math.random()-0.5)*46).toFixed(0)+'deg)';
-    cr.style.opacity = (0.35 + Math.random()*0.3).toFixed(2);
+    var crx = (5 + Math.random()*88), cry = (8 + Math.random()*74);
+    var crh = (16 + Math.random()*38), crot = (Math.random()-0.5)*50;
+    cr.style.left = crx.toFixed(1)+'%';
+    cr.style.top = cry.toFixed(1)+'%';
+    cr.style.width = (1.4 + Math.random()*1.6).toFixed(1)+'px';
+    cr.style.height = crh.toFixed(0)+'px';
+    cr.style.transform = 'rotate('+crot.toFixed(0)+'deg)';
+    cr.style.opacity = (0.32 + Math.random()*0.3).toFixed(2);
     sceneEl.appendChild(cr);
+    if(Math.random() < 0.6){
+      var br = el('i','crack');
+      br.style.left = (crx + (Math.random()-0.5)*2.2).toFixed(1)+'%';
+      br.style.top = (cry + crh/2).toFixed(1)+'%';
+      br.style.width = '1.3px';
+      br.style.height = Math.round(crh*0.5)+'px';
+      br.style.transform = 'rotate('+(crot + (Math.random()<0.5?-32:32)).toFixed(0)+'deg)';
+      br.style.opacity = (0.28 + Math.random()*0.24).toFixed(2);
+      sceneEl.appendChild(br);
+    }
   }
   /* pebbles */
-  for(var p=0;p<46;p++){
+  for(var cl=0; cl<10; cl++){
+    var ccx = 4 + Math.random()*92, ccy = 6 + Math.random()*88;
+    var inCluster = 4 + Math.round(Math.random()*4);
+    for(var q=0;q<inCluster;q++){
+      var psz = 3 + Math.random()*8;
+      var pb = el('i','pebble');
+      pb.style.width = psz+'px';
+      pb.style.height = (psz*0.72)+'px';
+      pb.style.left = (ccx + (Math.random()-0.5)*10).toFixed(1)+'%';
+      pb.style.top  = (ccy + (Math.random()-0.5)*8).toFixed(1)+'%';
+      pb.style.opacity = (0.2 + Math.random()*0.32).toFixed(2);
+      sceneEl.appendChild(pb);
+    }
+  }
+  for(var p=0;p<14;p++){
     var sz = 3 + Math.random()*9;
-    var pb = el('i','pebble');
-    pb.style.width = sz+'px';
-    pb.style.height = (sz*0.72)+'px';
-    pb.style.left = (Math.random()*96)+'%';
-    pb.style.top  = (Math.random()*96)+'%';
-    pb.style.opacity = (0.14 + Math.random()*0.3).toFixed(2);
-    sceneEl.appendChild(pb);
+    var pb2 = el('i','pebble');
+    pb2.style.width = sz+'px';
+    pb2.style.height = (sz*0.72)+'px';
+    pb2.style.left = (Math.random()*96)+'%';
+    pb2.style.top  = (Math.random()*96)+'%';
+    pb2.style.opacity = (0.14 + Math.random()*0.28).toFixed(2);
+    sceneEl.appendChild(pb2);
+  }
+  /* mineral veins running through the soil */
+  for(var vn=0; vn<5; vn++){
+    var vein = el('i','vein');
+    vein.style.left = (10 + Math.random()*78).toFixed(1)+'%';
+    vein.style.top = (12 + Math.random()*74).toFixed(1)+'%';
+    vein.style.width = Math.round(42 + Math.random()*74)+'px';
+    vein.style.transform = 'translate(-50%,-50%) rotate('+((Math.random()-0.5)*72).toFixed(0)+'deg)';
+    vein.style.opacity = (0.2 + Math.random()*0.26).toFixed(2);
+    sceneEl.appendChild(vein);
   }
   /* mineral dust */
-  for(var sp=0; sp<34; sp++){
+  for(var sp=0; sp<42; sp++){
     var spec = el('i','spec');
     var ss = 1.4 + Math.random()*2.2;
     spec.style.width = ss+'px';
@@ -616,6 +784,8 @@ function buildScene(L){
   var rowTop = (fit.h - blockH)/2;
   document.documentElement.style.setProperty('--item', itemPx+'px');
 
+  /* pass 1: work out where every collectible sits */
+  var placements = [];
   var idx = 0;
   for(var rr=0; rr<rows; rr++){
     var rowCols = perRow[rr];
@@ -630,24 +800,33 @@ function buildScene(L){
       var yp = (rowTop + (rr+0.5)*rowH + jy)/fit.h*100;
       xp = Math.max(9, Math.min(91, xp));
       yp = Math.max(7, Math.min(93, yp));
-
-      var btn = el('button','item');
-      btn.type = 'button';
-      btn.setAttribute('aria-label', type.indexOf('shard')===0 ? 'Shard' : NAMES[type]);
-      btn.style.left = xp.toFixed(2)+'%';
-      btn.style.top  = yp.toFixed(2)+'%';
-
-      var buried = Math.random() < L.buried;
-      var moundH = (L.mound + (Math.random()*8-4)).toFixed(1);
-      btn.innerHTML = '<span class="inner"><span class="art">'+sprite(type)+'</span>'
-        + (buried ? '<i class="mound" style="height:'+moundH+'%"></i>' : '')
-        + '</span>';
-
-      (function(b,t){ b.addEventListener('click', function(){ pick(b,t); }); })(btn, type);
-
-      sceneEl.appendChild(btn);
-      S.items.push({type:type, el:btn, taken:false});
+      placements.push({
+        type:type, xp:xp, yp:yp,
+        buried: Math.random() < L.buried,
+        moundH: (L.mound + (Math.random()*8-4)).toFixed(1)
+      });
     }
+  }
+
+  /* scenery layer: added before the items so props always sit behind them */
+  var decoLayer = el('i','decoLayer');
+  sceneEl.appendChild(decoLayer);
+  buildScenery(decoLayer, placements, fit, itemPx);
+
+  /* pass 2: the collectibles themselves */
+  for(var pi=0; pi<placements.length; pi++){
+    var pl = placements[pi];
+    var btn = el('button','item');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', pl.type.indexOf('shard')===0 ? 'Shard' : NAMES[pl.type]);
+    btn.style.left = pl.xp.toFixed(2)+'%';
+    btn.style.top  = pl.yp.toFixed(2)+'%';
+    btn.innerHTML = '<span class="inner"><span class="art">'+sprite(pl.type)+'</span>'
+      + (pl.buried ? '<i class="mound" style="height:'+pl.moundH+'%"></i>' : '')
+      + '</span>';
+    (function(b,t){ b.addEventListener('click', function(){ pick(b,t); }); })(btn, pl.type);
+    sceneEl.appendChild(btn);
+    S.items.push({type:pl.type, el:btn, taken:false});
   }
 }
 
@@ -1020,6 +1199,9 @@ window.__game = {
       shardVariant:(S.items.filter(function(i){return i.type.indexOf('shard')===0;})[0]||{type:''}).type,
       adsWatched:S.adsWatched,
       hintsUsed:S.hintsUsed,
+      decoCount:S.decoCount||0,
+      decoNodes:document.querySelectorAll('.deco').length,
+      decoIsTappable:(function(){var d=document.querySelector('.deco');if(!d)return null;return getComputedStyle(d).pointerEvents!=='none';})(),
       interstitials:S.interstitials,
       hintRings:document.querySelectorAll('.hintRing').length,
       hintMarked:(function(){
