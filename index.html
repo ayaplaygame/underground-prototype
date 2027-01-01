@@ -64,12 +64,29 @@ body{
   box-shadow:inset 0 0 0 3px #2b1a0c, 0 12px 26px rgba(70,45,20,.22);
   flex:none;
 }
+#scene::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  opacity:.6;
+  background-image:
+    radial-gradient(rgba(255,228,186,.075) 1px, transparent 1.3px),
+    radial-gradient(rgba(0,0,0,.13) 1px, transparent 1.4px);
+  background-size:23px 27px, 31px 19px;
+  background-position:0 0, 11px 7px;
+}
 #scene::after{
   content:"";position:absolute;inset:0;pointer-events:none;border-radius:22px;z-index:30;
   box-shadow:inset 0 0 46px rgba(0,0,0,.42), inset 0 14px 26px rgba(0,0,0,.22);
 }
 .pebble{position:absolute;border-radius:50%;background:#54381c;opacity:.5;pointer-events:none}
 .rock{position:absolute;pointer-events:none;background:#3c2716;border-radius:46% 54% 58% 42% / 52% 44% 56% 48%;opacity:.85}
+.stone{position:absolute;pointer-events:none;background:#4a3018;border-radius:52% 48% 46% 54% / 58% 52% 48% 42%}
+.tendril{position:absolute;top:0;pointer-events:none;transform-origin:top center;
+  background:linear-gradient(180deg,rgba(132,94,54,.95),rgba(58,37,19,.25));
+  clip-path:polygon(0 0,100% 0,62% 100%,38% 100%)}
+.rhair{position:absolute;pointer-events:none;transform-origin:top center;border-radius:2px;
+  background:linear-gradient(180deg,rgba(126,90,52,.75),rgba(126,90,52,0))}
+.crack{position:absolute;pointer-events:none;background:linear-gradient(180deg,rgba(20,10,4,.55),rgba(20,10,4,0));transform-origin:top center}
+.spec{position:absolute;pointer-events:none;border-radius:50%;background:#c8a06a}
 .strata{position:absolute;left:0;width:100%;pointer-events:none;background:linear-gradient(180deg,rgba(255,205,150,0) 0%,rgba(255,205,150,.055) 45%,rgba(255,205,150,0) 100%)}
 
 .item{
@@ -169,6 +186,17 @@ body{
 }
 .btn:active{transform:scale(.975)}
 .btn.ghostBtn{background:transparent;color:var(--ink-soft);margin-top:8px;padding:11px;font-size:12.5px;font-weight:800}
+.btn.adBtn{background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn[disabled]{opacity:.45}
+.adBadge{display:inline-block;font-size:9px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:#fff;background:#b4432a;border-radius:999px;padding:4px 10px}
+.adStage{height:118px;margin:14px 0 10px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  background:repeating-linear-gradient(45deg,#2b1d14 0 10px,#33241a 10px 20px)}
+.adCount{font-size:46px;font-weight:800;color:var(--cream);font-variant-numeric:tabular-nums;line-height:1}
+.adNote{font-size:11.5px;color:var(--ink-soft);margin:0 0 2px;line-height:1.35}
+.toast{position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:90;background:var(--good);color:#fff;
+  font-weight:800;font-size:15px;padding:10px 18px;border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.32);
+  animation:toastIn .5s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes toastIn{from{transform:translate(-50%,10px) scale(.9);opacity:0}to{transform:translate(-50%,0) scale(1);opacity:1}}
 .winMark{width:58px;height:58px;margin:0 auto 2px;border-radius:50%;background:#3f9e58;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(63,158,88,.32);animation:markPop .45s cubic-bezier(.2,.9,.3,1.5)}
 .winMark svg{width:32px;height:32px;display:block}
 @keyframes markPop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
@@ -179,6 +207,51 @@ body{
 .flashRed{position:absolute;inset:0;z-index:40;pointer-events:none;background:rgba(209,68,43,.16);box-shadow:inset 0 0 0 5px var(--bad);opacity:0;transition:opacity .15s ease;border-radius:22px}
 .flashRed.on{opacity:1}
 .minus1{position:fixed;z-index:56;pointer-events:none;font-size:16px;font-weight:800;color:#fff;background:var(--bad);border-radius:999px;padding:2px 9px 3px;box-shadow:0 5px 12px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
+
+/* ---------- hint + interstitial (simulated ads) ---------- */
+#hintBtn{
+  flex:none;width:44px;height:44px;border-radius:999px;
+  border:2px solid var(--line);background:var(--card);
+  display:flex;align-items:center;justify-content:center;padding:0;
+  cursor:pointer;transition:transform .12s ease,border-color .2s ease;
+}
+#hintBtn:active{transform:scale(.94)}
+#hintBtn svg{width:21px;height:21px;display:block}
+#hintBtn.hidden{display:none}
+.hintRing{
+  position:absolute;pointer-events:none;border-radius:50%;
+  border:3px solid #ffd76a;
+  box-shadow:0 0 0 7px rgba(255,215,106,.16), 0 0 24px rgba(255,215,106,.55);
+  transform:translate(-50%,-50%);
+  animation:hintPulse 1.15s ease-in-out infinite;
+}
+@keyframes hintPulse{
+  0%{transform:translate(-50%,-50%) scale(.88);opacity:.45}
+  50%{transform:translate(-50%,-50%) scale(1.07);opacity:1}
+  100%{transform:translate(-50%,-50%) scale(.88);opacity:.45}
+}
+.hintArrow{position:absolute;pointer-events:none;transform:translate(-50%,-50%);
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.45));animation:hintBob 1.05s ease-in-out infinite}
+@keyframes hintBob{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,-60%)}}
+#interstitial{
+  position:fixed;inset:0;z-index:95;display:none;
+  flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;background:#120b05;color:var(--cream);text-align:center;
+}
+#interstitial.show{display:flex}
+.intTop{position:absolute;top:calc(env(safe-area-inset-top,0px) + 16px);left:16px;right:16px;
+  display:flex;align-items:center;justify-content:space-between}
+.intBadge{font-size:9px;letter-spacing:.16em;text-transform:uppercase;font-weight:800;color:#fff;
+  background:#b4432a;border-radius:999px;padding:5px 11px}
+.intSkip{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;
+  padding:9px 15px;font-size:12px;font-weight:800;font-family:inherit;cursor:pointer}
+.intSkip[disabled]{opacity:.4}
+.intPanel{width:100%;max-width:320px;height:190px;border-radius:20px;
+  display:flex;align-items:center;justify-content:center;
+  background:repeating-linear-gradient(45deg,#2b1d14 0 12px,#33241a 12px 24px);
+  border:2px solid rgba(255,255,255,.1)}
+.intCount{font-size:54px;font-weight:800;color:var(--cream);font-variant-numeric:tabular-nums;line-height:1}
+.intNote{font-size:12px;color:rgba(244,236,224,.6);margin:16px 0 0;line-height:1.45;max-width:290px}
 </style>
 </head>
 <body>
@@ -191,12 +264,19 @@ body{
       </div>
       <div id="prog"><div id="progFill"></div></div>
     </div>
+    <button id="hintBtn" class="hidden" type="button" aria-label="Watch an ad for a hint">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2.9c-3.7 0-6.3 2.6-6.3 5.9 0 2.1.9 3.4 1.9 4.6.7.8 1.1 1.5 1.2 2.4h6.4c.1-.9.5-1.6 1.2-2.4 1-1.2 1.9-2.5 1.9-4.6 0-3.3-2.6-5.9-6.3-5.9z" fill="none" stroke="#0e8f9c" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M9.5 19h5M10.4 21.1h3.2" stroke="#0e8f9c" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
     <div id="movesPill"><span id="movesNum">7</span><span id="movesLbl">moves</span></div>
   </div>
   <div id="sceneWrap"><div id="scene"></div></div>
   <div id="bins"></div>
 </div>
 <div id="overlay"><div id="card"></div></div>
+<div id="interstitial"></div>
 
 <script>
 (function(){
@@ -323,7 +403,8 @@ var flashRed  = null;
 
 var S = {
   level:0, moves:0, phase:'card',
-  bins:[], items:[], rows:0, cols:4, maxLevel:0
+  bins:[], items:[], rows:0, cols:4, maxLevel:0, adsWatched:0,
+  hintsUsed:0, interstitials:0, adMode:null
 };
 
 /* ---------- helpers ---------- */
@@ -413,24 +494,79 @@ function buildScene(L){
   flashRed = el('i','flashRed');
   sceneEl.appendChild(flashRed);
 
-  for(var sb=0; sb<4; sb++){
+  /* strata bands */
+  for(var sb=0; sb<11; sb++){
     var band = el('i','strata');
-    band.style.top = (8 + sb*24 + Math.random()*8).toFixed(1)+'%';
-    band.style.height = (10 + Math.random()*9).toFixed(1)+'%';
+    band.style.top = (2 + sb*9 + Math.random()*4).toFixed(1)+'%';
+    band.style.height = (4 + Math.random()*7).toFixed(1)+'%';
+    band.style.opacity = (0.45 + Math.random()*0.55).toFixed(2);
     sceneEl.appendChild(band);
   }
-  var ROCKPOS = [[4,12,54],[93,26,38],[7,64,46],[91,78,60],[52,3,30],[46,96,34],[24,40,22],[70,58,26]];
+  /* roots hanging from the ceiling */
+  var TEND = [[6,0.5],[13,0.9],[21,0.55],[29,1.15],[37,0.7],[45,0.45],[53,0.95],[61,0.6],
+              [70,1.05],[79,0.65],[88,0.85],[95,0.5]];
+  for(var td=0; td<TEND.length; td++){
+    var tn = el('i','tendril');
+    var tLeft = TEND[td][0], tH = Math.round(40 + 66*TEND[td][1]);
+    tn.style.left = tLeft+'%';
+    tn.style.height = tH+'px';
+    tn.style.width = (2 + Math.round(Math.random()*2))+'px';
+    tn.style.transform = 'rotate('+((Math.random()-0.5)*7).toFixed(1)+'deg)';
+    tn.style.opacity = (0.28 + Math.random()*0.3).toFixed(2);
+    sceneEl.appendChild(tn);
+    /* fine root hairs branching off each tendril */
+    var hairs = 2 + Math.round(Math.random());
+    for(var hh=0; hh<hairs; hh++){
+      var rh = el('i','rhair');
+      var hy = 8 + Math.random()*(tH-14);
+      rh.style.left = tLeft+'%';
+      rh.style.top = Math.round(hy)+'px';
+      rh.style.width = (1 + Math.random()*0.6).toFixed(1)+'px';
+      rh.style.height = (6 + Math.random()*13).toFixed(0)+'px';
+      rh.style.transform = 'rotate('+((Math.random()<0.5?-1:1)*(16+Math.random()*30)).toFixed(0)+'deg)';
+      rh.style.opacity = (0.22 + Math.random()*0.26).toFixed(2);
+      sceneEl.appendChild(rh);
+    }
+  }
+  /* background rocks */
+  var ROCKPOS = [[4,12,54],[93,26,38],[7,64,46],[91,78,60],[52,3,30],[46,96,34],[24,40,22],[70,58,26],
+                 [16,88,30],[84,50,24],[35,8,20],[60,88,26],[3,44,26],[97,62,22],
+                 [30,72,44],[66,20,36],[12,30,28],[88,36,32],[42,56,24],[76,84,40]];
   for(var rk=0; rk<ROCKPOS.length; rk++){
     var rp = ROCKPOS[rk], rock = el('i','rock');
     rock.style.width = rp[2]+'px';
     rock.style.height = (rp[2]*0.62)+'px';
     rock.style.left = rp[0]+'%';
     rock.style.top = rp[1]+'%';
-    rock.style.transform = 'translate(-50%,-50%)';
-    rock.style.opacity = (0.5 + Math.random()*0.35).toFixed(2);
+    rock.style.transform = 'translate(-50%,-50%) rotate('+((Math.random()-0.5)*24).toFixed(0)+'deg)';
+    rock.style.opacity = (0.45 + Math.random()*0.35).toFixed(2);
     sceneEl.appendChild(rock);
   }
-  for(var p=0;p<20;p++){
+  /* embedded stones */
+  for(var st=0; st<22; st++){
+    var stone = el('i','stone');
+    var sw = 7 + Math.random()*16;
+    stone.style.width = sw+'px';
+    stone.style.height = (sw*0.62)+'px';
+    stone.style.left = (2 + Math.random()*94).toFixed(1)+'%';
+    stone.style.top = (2 + Math.random()*94).toFixed(1)+'%';
+    stone.style.transform = 'rotate('+((Math.random()-0.5)*40).toFixed(0)+'deg)';
+    stone.style.opacity = (0.3 + Math.random()*0.4).toFixed(2);
+    sceneEl.appendChild(stone);
+  }
+  /* cracks in the dirt */
+  for(var ck=0; ck<7; ck++){
+    var cr = el('i','crack');
+    cr.style.left = (6 + Math.random()*84).toFixed(1)+'%';
+    cr.style.top = (10 + Math.random()*70).toFixed(1)+'%';
+    cr.style.width = (1.5 + Math.random()*1.5).toFixed(1)+'px';
+    cr.style.height = (18 + Math.random()*34).toFixed(0)+'px';
+    cr.style.transform = 'rotate('+((Math.random()-0.5)*46).toFixed(0)+'deg)';
+    cr.style.opacity = (0.35 + Math.random()*0.3).toFixed(2);
+    sceneEl.appendChild(cr);
+  }
+  /* pebbles */
+  for(var p=0;p<46;p++){
     var sz = 3 + Math.random()*9;
     var pb = el('i','pebble');
     pb.style.width = sz+'px';
@@ -439,6 +575,17 @@ function buildScene(L){
     pb.style.top  = (Math.random()*96)+'%';
     pb.style.opacity = (0.14 + Math.random()*0.3).toFixed(2);
     sceneEl.appendChild(pb);
+  }
+  /* mineral dust */
+  for(var sp=0; sp<34; sp++){
+    var spec = el('i','spec');
+    var ss = 1.4 + Math.random()*2.2;
+    spec.style.width = ss+'px';
+    spec.style.height = ss+'px';
+    spec.style.left = (Math.random()*98)+'%';
+    spec.style.top = (Math.random()*98)+'%';
+    spec.style.opacity = (0.12 + Math.random()*0.22).toFixed(2);
+    sceneEl.appendChild(spec);
   }
 
   var types = [];
@@ -599,8 +746,8 @@ function checkEnd(){
 }
 
 /* ---------- cards ---------- */
-function showCard(html){ cardEl.innerHTML = html; overlay.classList.add('show'); }
-function hideCard(){ overlay.classList.remove('show'); }
+function showCard(html){ cardEl.innerHTML = html; overlay.classList.add('show'); syncHintBtn(); }
+function hideCard(){ overlay.classList.remove('show'); syncHintBtn(); }
 
 function startCard(){
   S.phase = 'card';
@@ -649,9 +796,11 @@ function win(){
     + '<button class="btn" id="nextBtn" type="button">'+(last?'Play again from level 1':'Next level')+'</button>';
   showCard(html);
   document.getElementById('nextBtn').addEventListener('click', function(){
-    if(last){ clearProgress(); S.level = 0; S.maxLevel = 0; }
-    else { S.level++; }
-    loadLevel();
+    if(last){ clearProgress(); S.level = 0; S.maxLevel = 0; loadLevel(); return; }
+    var justWon = S.level + 1;
+    var advance = function(){ S.level++; loadLevel(); };
+    if(justWon % 3 === 0) showInterstitial(advance);
+    else advance();
   });
   buzz([12,40,12,40,18]);
 }
@@ -665,10 +814,180 @@ function lose(){
     +   '<div class="stat"><span class="sv">0</span><span class="sl">moves left</span></div>'
     +   '<div class="stat"><span class="sv">'+(S.level+1)+'/'+LEVELS.length+'</span><span class="sl">level</span></div>'
     + '</div>'
-    + '<button class="btn" id="retryBtn" type="button">Try again</button>';
+    + '<button class="btn adBtn" id="adBtn" type="button">'
+    +   '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5 L19 12 L8 19 Z" fill="#ffffff"/></svg>'
+    +   'Watch ad &middot; +2 moves</button>'
+    + '<button class="btn ghostBtn" id="retryBtn" type="button">Try again</button>';
   showCard(html);
   document.getElementById('retryBtn').addEventListener('click', function(){ loadLevel(); });
+  document.getElementById('adBtn').addEventListener('click', function(){ showAd('moves'); });
   buzz([30,60,30]);
+}
+
+/* ---------- rewarded ads (simulated) ---------- */
+var hintBtnEl = null;
+
+function syncHintBtn(){
+  if(!hintBtnEl) hintBtnEl = document.getElementById('hintBtn');
+  if(!hintBtnEl) return;
+  if(S.phase === 'playing') hintBtnEl.classList.remove('hidden');
+  else hintBtnEl.classList.add('hidden');
+}
+
+function showAd(mode){
+  mode = mode || 'moves';
+  if(mode === 'moves' && S.phase !== 'lost') return;
+  if(mode === 'hint'  && S.phase !== 'playing') return;
+  S.adMode = mode;
+  S.phase = 'ad';
+  syncHintBtn();
+  var secs = (mode === 'hint') ? 2 : 3;
+  var claimLabel = (mode === 'hint') ? 'Reveal hint' : 'Claim +2 moves';
+  var html = '<div class="adBadge">Placeholder ad</div>'
+    + '<div class="adStage"><div class="adCount" id="adCount">'+secs+'</div></div>'
+    + '<p class="adNote">In the store build a real rewarded video plays here.</p>'
+    + '<button class="btn" id="claimBtn" type="button" disabled>'+claimLabel+'</button>'
+    + (mode === 'hint' ? '<button class="btn ghostBtn" id="adBackBtn" type="button">Back to the cave</button>' : '');
+  showCard(html);
+  var left = secs;
+  var timer = setInterval(function(){
+    left--;
+    var c = document.getElementById('adCount');
+    if(c) c.textContent = String(Math.max(0, left));
+    if(left <= 0){
+      clearInterval(timer);
+      var b = document.getElementById('claimBtn');
+      if(b){ b.disabled = false; b.textContent = claimLabel; }
+    }
+  }, 1000);
+  document.getElementById('claimBtn').addEventListener('click', function(){ clearInterval(timer); claimAd(); });
+  var back = document.getElementById('adBackBtn');
+  if(back) back.addEventListener('click', function(){
+    clearInterval(timer);
+    S.phase = 'playing';
+    hideCard();
+    syncHintBtn();
+  });
+}
+
+function claimAd(){
+  if(S.phase !== 'ad') return;
+  var mode = S.adMode || 'moves';
+  S.adsWatched++;
+  if(mode === 'hint'){
+    S.hintsUsed++;
+    S.phase = 'playing';
+    hideCard();
+    syncHintBtn();
+    showHint();
+    buzz([10, 30, 10]);
+    return;
+  }
+  S.moves += 2;
+  renderMoves(true);
+  S.phase = 'playing';
+  hideCard();
+  syncHintBtn();
+  toast('+2 moves');
+  buzz([10, 30, 10]);
+}
+
+/* marks the area where one still-needed item is buried */
+function hintTarget(){
+  var i, b, it, bin, fallback = null;
+  for(i=0;i<S.items.length;i++){
+    it = S.items[i];
+    if(it.taken) continue;
+    if(it.type.indexOf('shard') === 0) continue;
+    bin = null;
+    for(b=0;b<S.bins.length;b++){ if(S.bins[b].type === it.type){ bin = S.bins[b]; break; } }
+    if(!bin || bin.got >= bin.need) continue;
+    if(!fallback) fallback = it;
+    if(it.el.querySelector('.mound')) return it;
+  }
+  return fallback;
+}
+
+function showHint(){
+  var it = hintTarget();
+  if(!it || !it.el.parentNode) return;
+  var r = it.el.getBoundingClientRect();
+  var sr = sceneEl.getBoundingClientRect();
+  var itemPx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--item')) || r.width;
+  var size = Math.max(54, Math.round(itemPx*1.5));
+  var half = size/2;
+  var cx = Math.min(Math.max(r.left + r.width/2 - sr.left, half + 8), sr.width - half - 8);
+  var cy = Math.min(Math.max(r.top + r.height/2 - sr.top, half + 34), sr.height - half - 8);
+
+  var ring = el('i','hintRing');
+  ring.style.width = size+'px';
+  ring.style.height = size+'px';
+  ring.style.left = cx+'px';
+  ring.style.top = cy+'px';
+
+  var arrow = el('i','hintArrow');
+  arrow.innerHTML = '<svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true">'
+    + '<path d="M10 1 V17" stroke="#ffd76a" stroke-width="3.2" stroke-linecap="round"/>'
+    + '<path d="M3.5 12.5 L10 20 L16.5 12.5" fill="none" stroke="#ffd76a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  arrow.style.left = cx+'px';
+  arrow.style.top = (cy - half - 17)+'px';
+
+  sceneEl.appendChild(ring);
+  sceneEl.appendChild(arrow);
+
+  var killed = false;
+  function kill(){
+    if(killed) return;
+    killed = true;
+    if(ring.parentNode) ring.parentNode.removeChild(ring);
+    if(arrow.parentNode) arrow.parentNode.removeChild(arrow);
+  }
+  setTimeout(kill, 4200);
+  it.el.addEventListener('click', kill);
+}
+
+/* short placeholder interstitial between every 3rd cave */
+function showInterstitial(done){
+  var box = document.getElementById('interstitial');
+  if(!box){ done(); return; }
+  S.interstitials++;
+  var left = 3;
+  box.innerHTML = '<div class="intTop">'
+      + '<span class="intBadge">Placeholder ad</span>'
+      + '<button class="intSkip" id="intSkip" type="button" disabled>Skip in 2</button>'
+    + '</div>'
+    + '<div class="intPanel"><div class="intCount" id="intCount">'+left+'</div></div>'
+    + '<p class="intNote">A short break between caves. In the store build a real ad plays here.</p>';
+  box.classList.add('show');
+  hideCard();
+  S.phase = 'ad';
+  syncHintBtn();
+
+  var timer = setInterval(function(){
+    left--;
+    var c = document.getElementById('intCount');
+    if(c) c.textContent = String(Math.max(0, left));
+    var sk = document.getElementById('intSkip');
+    if(left <= 2 && sk && sk.disabled){ sk.disabled = false; sk.textContent = 'Skip'; }
+    if(left <= 0) finish();
+  }, 1000);
+
+  function finish(){
+    clearInterval(timer);
+    box.classList.remove('show');
+    box.innerHTML = '';
+    done();
+  }
+  var sk = document.getElementById('intSkip');
+  if(sk) sk.addEventListener('click', finish);
+}
+
+function toast(text){
+  try{
+    var t = el('div','toast', text);
+    document.body.appendChild(t);
+    setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); }, 1300);
+  }catch(e){}
 }
 
 /* ---------- flow ---------- */
@@ -698,12 +1017,33 @@ window.__game = {
         var m = i.el.querySelector('.mound'); return !!m;
       }).length,
       decoys:S.items.filter(function(i){return i.type.indexOf('shard')===0;}).length,
-      shardVariant:(S.items.filter(function(i){return i.type.indexOf('shard')===0;})[0]||{type:''}).type
+      shardVariant:(S.items.filter(function(i){return i.type.indexOf('shard')===0;})[0]||{type:''}).type,
+      adsWatched:S.adsWatched,
+      hintsUsed:S.hintsUsed,
+      interstitials:S.interstitials,
+      hintRings:document.querySelectorAll('.hintRing').length,
+      hintMarked:(function(){
+        var r = document.querySelector('.hintRing');
+        if(!r) return null;
+        var rb = r.getBoundingClientRect(), sr = sceneEl.getBoundingClientRect();
+        var cx = rb.left + rb.width/2, cy = rb.top + rb.height/2, best = null, bestD = 1e9;
+        S.items.forEach(function(it){
+          if(it.taken || !it.el.parentNode) return;
+          var b = it.el.getBoundingClientRect();
+          var d = Math.hypot(b.left + b.width/2 - cx, b.top + b.height/2 - cy);
+          if(d < bestD){ bestD = d; best = it.type; }
+        });
+        return {type:best, dist:Math.round(bestD)};
+      })()
     };
   },
   start:beginPlay,
+  hint:function(){ showAd('hint'); },
   goto:function(n){ S.level = Math.max(0, Math.min(LEVELS.length-1, n)); loadLevel(); }
 };
+
+hintBtnEl = document.getElementById('hintBtn');
+hintBtnEl.addEventListener('click', function(){ showAd('hint'); });
 
 S.maxLevel = loadProgress();
 S.level = S.maxLevel;
