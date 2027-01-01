@@ -318,6 +318,13 @@ body{
 #mapBtn:active{transform:scale(.94)}
 #mapBtn svg{width:19px;height:19px;display:block}
 #mapBtn.hidden{display:none}
+#mapBtnCard{position:fixed;right:16px;top:calc(env(safe-area-inset-top,0px) + 62px);z-index:85;
+  width:42px;height:42px;border-radius:999px;border:2px solid var(--line);background:var(--card);
+  display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;
+  box-shadow:0 6px 16px rgba(40,24,10,.28);transition:transform .12s ease}
+#mapBtnCard:active{transform:scale(.94)}
+#mapBtnCard svg{width:20px;height:20px;display:block}
+#mapBtnCard.hidden{display:none}
 </style>
 </head>
 <body>
@@ -354,6 +361,12 @@ body{
     <span id="trashCount">0/0</span>
   </div></div>
 </div>
+<button id="mapBtnCard" class="hidden" type="button" aria-label="See the journey map">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M3 6.4 9 3.9l6 2.5 6-2.5v13.7L15 20.1l-6-2.5-6 2.5z" fill="none" stroke="#2b1d14" stroke-width="1.7" stroke-linejoin="round"/>
+    <path d="M9 3.9v13.7M15 6.4v13.7" stroke="#2b1d14" stroke-width="1.4"/>
+  </svg>
+</button>
 <div id="overlay"><div id="card"></div></div>
 <div id="interstitial"></div>
 <div id="intro" aria-hidden="true">
@@ -1406,23 +1419,29 @@ function openIntro(opts){
     var ox = (W-stageW)/2, oy = 0;
     var tx = W/2 - ox - s*px;
     var ty = H/2 - oy - s*py;
-    introStage.style.transition = 'transform 1.5s cubic-bezier(.42,0,.2,1)';
+    introStage.style.transition = 'transform 2s cubic-bezier(.42,0,.2,1)';
     introStage.style.transform = 'translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+s+')';
   }
 
   introTimers.push(setTimeout(function(){
     introCopyEl.classList.add('out');
     introTipEl.classList.add('out');
-  }, 1450));
-  introTimers.push(setTimeout(zoom, 1750));
-  introTimers.push(setTimeout(finish, 3150));
+  }, 2400));
+  introTimers.push(setTimeout(zoom, 2750));
+  introTimers.push(setTimeout(finish, 5600));
 }
 
 function syncMapBtn(){
   var b = document.getElementById('mapBtn');
-  if(!b) return;
-  if(S.phase === 'playing') b.classList.remove('hidden');
-  else b.classList.add('hidden');
+  if(b){
+    if(S.phase === 'playing') b.classList.remove('hidden');
+    else b.classList.add('hidden');
+  }
+  var c = document.getElementById('mapBtnCard');
+  if(c){
+    if(S.phase === 'card') c.classList.remove('hidden');
+    else c.classList.add('hidden');
+  }
 }
 
 /* ---------- rewarded ads (simulated) ---------- */
@@ -1634,6 +1653,7 @@ window.__game = {
       introShown:S.introShown||0,
       introVisible:!!(introEl && introEl.classList.contains('show')),
       mapBtnVisible:!!(document.getElementById('mapBtn') && !document.getElementById('mapBtn').classList.contains('hidden')),
+      mapBtnCardVisible:!!(document.getElementById('mapBtnCard') && !document.getElementById('mapBtnCard').classList.contains('hidden')),
       decoNodes:document.querySelectorAll('.deco').length,
       decoIsTappable:(function(){var d=document.querySelector('.deco');if(!d)return null;return getComputedStyle(d).pointerEvents!=='none';})(),
       interstitials:S.interstitials,
@@ -1669,6 +1689,8 @@ introTipEl = document.getElementById('introTip');
 (function(){
   var mb = document.getElementById('mapBtn');
   if(mb) mb.addEventListener('click', function(){ openIntro({}); });
+  var mc = document.getElementById('mapBtnCard');
+  if(mc) mc.addEventListener('click', function(){ openIntro({}); });
 })();
 
 S.maxLevel = loadProgress();
