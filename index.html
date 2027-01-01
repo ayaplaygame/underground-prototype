@@ -264,6 +264,37 @@ body{
   border:2px solid rgba(255,255,255,.1)}
 .intCount{font-size:54px;font-weight:800;color:var(--cream);font-variant-numeric:tabular-nums;line-height:1}
 .intNote{font-size:12px;color:rgba(244,236,224,.6);margin:16px 0 0;line-height:1.45;max-width:290px}
+/* ---------- journey intro ---------- */
+#intro{position:fixed;inset:0;z-index:100;display:none;background:#170d05;overflow:hidden;
+  opacity:1;transition:opacity .42s ease}
+#intro.show{display:block}
+#intro.fade{opacity:0}
+#introStage{position:absolute;top:0;left:0;height:100%;transform-origin:0 0;will-change:transform;
+  transition:transform 1.5s cubic-bezier(.42,0,.2,1)}
+#introStage img{display:block;height:100%;width:auto}
+#introShade{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(15,9,4,.9) 0%,rgba(15,9,4,.62) 22%,rgba(15,9,4,.12) 46%,rgba(15,9,4,0) 58%,rgba(15,9,4,.6) 100%)}
+#introCopy{position:absolute;left:22px;right:22px;top:calc(env(safe-area-inset-top,0px) + 52px);
+  color:#f4ece0;transition:opacity .42s ease,transform .42s ease}
+#introCopy.out{opacity:0;transform:translateY(-10px)}
+.introKicker{font-size:10px;letter-spacing:.22em;text-transform:uppercase;font-weight:800;color:#ffd76a}
+.introTitle{font-size:31px;font-weight:800;letter-spacing:-.025em;line-height:1.08;margin:9px 0 0;
+  text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.introLine{font-size:13.5px;line-height:1.45;color:rgba(244,236,224,.86);margin:11px 0 0;max-width:272px;
+  text-shadow:0 1px 8px rgba(0,0,0,.5)}
+#introSkip{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0px) + 14px);z-index:3;
+  background:rgba(20,12,6,.5);color:#f4ece0;border:1px solid rgba(244,236,224,.32);border-radius:999px;
+  padding:8px 15px;font-size:11.5px;font-weight:800;font-family:inherit;cursor:pointer;
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#introTip{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);
+  text-align:center;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;
+  color:rgba(244,236,224,.6);transition:opacity .4s ease;pointer-events:none}
+#introTip.out{opacity:0}
+#mapBtn{flex:none;width:38px;height:38px;border-radius:999px;border:2px solid var(--line);background:var(--card);
+  display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;transition:transform .12s ease}
+#mapBtn:active{transform:scale(.94)}
+#mapBtn svg{width:19px;height:19px;display:block}
+#mapBtn.hidden{display:none}
 </style>
 </head>
 <body>
@@ -276,6 +307,12 @@ body{
       </div>
       <div id="prog"><div id="progFill"></div></div>
     </div>
+    <button id="mapBtn" class="hidden" type="button" aria-label="See the journey map">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 6.4 9 3.9l6 2.5 6-2.5v13.7L15 20.1l-6-2.5-6 2.5z" fill="none" stroke="#2b1d14" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M9 3.9v13.7M15 6.4v13.7" stroke="#2b1d14" stroke-width="1.4"/>
+      </svg>
+    </button>
     <button id="hintBtn" class="hidden" type="button" aria-label="Watch an ad for a hint">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M12 2.9c-3.7 0-6.3 2.6-6.3 5.9 0 2.1.9 3.4 1.9 4.6.7.8 1.1 1.5 1.2 2.4h6.4c.1-.9.5-1.6 1.2-2.4 1-1.2 1.9-2.5 1.9-4.6 0-3.3-2.6-5.9-6.3-5.9z" fill="none" stroke="#0e8f9c" stroke-width="1.8" stroke-linejoin="round"/>
@@ -289,6 +326,17 @@ body{
 </div>
 <div id="overlay"><div id="card"></div></div>
 <div id="interstitial"></div>
+<div id="intro" aria-hidden="true">
+  <div id="introStage"><img id="introMap" src="journey-map.png" alt="The journey map: deep soil, garden, sky and space"></div>
+  <div id="introShade"></div>
+  <div id="introCopy">
+    <div class="introKicker">Underground</div>
+    <h1 class="introTitle">Dig your way up</h1>
+    <p class="introLine">Start in the deep soil, climb through the garden and the sky, and dig all the way out to space.</p>
+  </div>
+  <div id="introTip">Tap to skip</div>
+  <button id="introSkip" type="button">Skip</button>
+</div>
 
 <script>
 (function(){
@@ -519,7 +567,7 @@ var flashRed  = null;
 var S = {
   level:0, moves:0, phase:'card',
   bins:[], items:[], rows:0, cols:4, maxLevel:0, adsWatched:0,
-  hintsUsed:0, interstitials:0, adMode:null, decoCount:0
+  hintsUsed:0, interstitials:0, adMode:null, decoCount:0, introShown:0
 };
 
 /* ---------- helpers ---------- */
@@ -925,8 +973,8 @@ function checkEnd(){
 }
 
 /* ---------- cards ---------- */
-function showCard(html){ cardEl.innerHTML = html; overlay.classList.add('show'); syncHintBtn(); }
-function hideCard(){ overlay.classList.remove('show'); syncHintBtn(); }
+function showCard(html){ cardEl.innerHTML = html; overlay.classList.add('show'); syncHintBtn(); syncMapBtn(); }
+function hideCard(){ overlay.classList.remove('show'); syncHintBtn(); syncMapBtn(); }
 
 function startCard(){
   S.phase = 'card';
@@ -1001,6 +1049,86 @@ function lose(){
   document.getElementById('retryBtn').addEventListener('click', function(){ loadLevel(); });
   document.getElementById('adBtn').addEventListener('click', function(){ showAd('moves'); });
   buzz([30,60,30]);
+}
+
+/* ---------- journey intro ---------- */
+var INTRO_KEY = 'underground.intro.v1';
+var MAP_RATIO = 800/1421;
+var introEl = null, introStage = null, introMapEl = null, introCopyEl = null, introTipEl = null;
+var introTimers = [];
+
+function introSeen(){ try{ return localStorage.getItem(INTRO_KEY) === '1'; }catch(e){ return true; } }
+function markIntroSeen(){ try{ localStorage.setItem(INTRO_KEY,'1'); }catch(e){} }
+
+function clearIntroTimers(){
+  for(var i=0;i<introTimers.length;i++) clearTimeout(introTimers[i]);
+  introTimers = [];
+}
+
+function openIntro(opts){
+  opts = opts || {};
+  if(!introEl) return;
+  clearIntroTimers();
+  var prevPhase = S.phase;
+  var W = introEl.clientWidth || window.innerWidth;
+  var H = introEl.clientHeight || window.innerHeight;
+  var nat = (introMapEl && introMapEl.naturalWidth && introMapEl.naturalHeight)
+    ? introMapEl.naturalWidth/introMapEl.naturalHeight : MAP_RATIO;
+  var stageW = Math.round(H*nat);
+
+  introStage.style.transition = 'none';
+  introStage.style.width = stageW+'px';
+  introStage.style.left = Math.round((W-stageW)/2)+'px';
+  introStage.style.transform = 'translate(0px,0px) scale(1)';
+  introCopyEl.classList.remove('out');
+  introTipEl.classList.remove('out');
+  introEl.classList.remove('fade');
+  introEl.classList.add('show');
+  S.phase = 'intro';
+  S.introShown = (S.introShown||0)+1;
+  syncHintBtn(); syncMapBtn();
+
+  var done = false;
+  function finish(){
+    if(done) return;
+    done = true;
+    clearIntroTimers();
+    introEl.classList.add('fade');
+    introTimers.push(setTimeout(function(){
+      introEl.classList.remove('show');
+      introEl.classList.remove('fade');
+      S.phase = (prevPhase === 'playing') ? 'playing' : 'card';
+      syncHintBtn(); syncMapBtn();
+      if(opts.after) opts.after();
+    }, 300));
+  }
+  introEl.onclick = finish;
+  var sk = document.getElementById('introSkip');
+  if(sk) sk.onclick = function(e){ if(e && e.stopPropagation) e.stopPropagation(); finish(); };
+
+  function zoom(){
+    var s = 2.2, fx = 0.46, fy = 0.745;      /* the DEEP SOIL band */
+    var px = fx*stageW, py = fy*H;
+    var ox = (W-stageW)/2, oy = 0;
+    var tx = W/2 - ox - s*px;
+    var ty = H/2 - oy - s*py;
+    introStage.style.transition = 'transform 1.5s cubic-bezier(.42,0,.2,1)';
+    introStage.style.transform = 'translate('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px) scale('+s+')';
+  }
+
+  introTimers.push(setTimeout(function(){
+    introCopyEl.classList.add('out');
+    introTipEl.classList.add('out');
+  }, 1450));
+  introTimers.push(setTimeout(zoom, 1750));
+  introTimers.push(setTimeout(finish, 3150));
+}
+
+function syncMapBtn(){
+  var b = document.getElementById('mapBtn');
+  if(!b) return;
+  if(S.phase === 'playing') b.classList.remove('hidden');
+  else b.classList.add('hidden');
 }
 
 /* ---------- rewarded ads (simulated) ---------- */
@@ -1200,6 +1328,9 @@ window.__game = {
       adsWatched:S.adsWatched,
       hintsUsed:S.hintsUsed,
       decoCount:S.decoCount||0,
+      introShown:S.introShown||0,
+      introVisible:!!(introEl && introEl.classList.contains('show')),
+      mapBtnVisible:!!(document.getElementById('mapBtn') && !document.getElementById('mapBtn').classList.contains('hidden')),
       decoNodes:document.querySelectorAll('.deco').length,
       decoIsTappable:(function(){var d=document.querySelector('.deco');if(!d)return null;return getComputedStyle(d).pointerEvents!=='none';})(),
       interstitials:S.interstitials,
@@ -1227,11 +1358,26 @@ window.__game = {
 hintBtnEl = document.getElementById('hintBtn');
 hintBtnEl.addEventListener('click', function(){ showAd('hint'); });
 
+introEl = document.getElementById('intro');
+introStage = document.getElementById('introStage');
+introMapEl = document.getElementById('introMap');
+introCopyEl = document.getElementById('introCopy');
+introTipEl = document.getElementById('introTip');
+(function(){
+  var mb = document.getElementById('mapBtn');
+  if(mb) mb.addEventListener('click', function(){ openIntro({}); });
+})();
+
 S.maxLevel = loadProgress();
 S.level = S.maxLevel;
 S.resumeFrom = S.maxLevel > 0 ? S.maxLevel : null;
 lvTotalEl.textContent = String(LEVELS.length);
 loadLevel();
+syncMapBtn();
+if(!introSeen()){
+  markIntroSeen();
+  setTimeout(function(){ openIntro({}); }, 220);
+}
 })();
 </script>
 </body>
