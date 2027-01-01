@@ -451,6 +451,97 @@ var ART = {
 };
 
 
+/* ---------- item skins ----------
+   The same root and the same gem, in different earth colours, so each cave
+   looks like its own place. Shape and the sparkle rule never change: the card
+   always shows the exact skin used in that cave. */
+var ROOT_BASE = ['#e09a4a','#c0742c','#f2b972','#d98a3e','#fbd7a4','#8a5322'];
+var ROOT_SKINS = [
+  ['#e09a4a','#c0742c','#f2b972','#d98a3e','#fbd7a4','#8a5322'],   /* amber, the original */
+  ['#d9a969','#b6813e','#f1cf9c','#c79454','#f8e5c4','#7c5a32'],   /* pale sand */
+  ['#c67c4b','#9c5730','#e4a37a','#b2693c','#f2c09a','#6d3a1f'],   /* clay red */
+  ['#b87262','#8f4c3e','#da9d8f','#a95d4d','#efc3b7','#653228']    /* beet */
+];
+var GEM_BASE = ['#1b93b0','#27b0cd','#147d99','#4fd0e8','#74def2','#3cc2de','#cdf4ff'];
+var GEM_SKINS = [
+  ['#1b93b0','#27b0cd','#147d99','#4fd0e8','#74def2','#3cc2de','#cdf4ff'],  /* cyan, the original */
+  ['#1f9a63','#2cb97a','#158050','#54d99b','#7df0b6','#3ec98a','#d8ffe9'],  /* emerald */
+  ['#7a5ac4','#9370dd','#61439f','#b39bf0','#c9b6ff','#a184e6','#eee6ff'],  /* amethyst */
+  ['#c04a72','#dd6690','#9c3559','#f092b0','#ffb3c9','#e07a9c','#ffe1ea']   /* rose */
+];
+function recolor(tpl, base, skin){
+  var out = tpl;
+  for(var i=0;i<base.length;i++){ out = out.split(base[i]).join(skin[i]); }
+  return out;
+}
+(function(){
+  for(var r=0; r<ROOT_SKINS.length; r++){
+    ART['root'+r] = (r === 0) ? ART.root : recolor(ART.root, ROOT_BASE, ROOT_SKINS[r]);
+  }
+  for(var g=0; g<GEM_SKINS.length; g++){
+    ART['gem'+g] = (g === 0) ? ART.gem : recolor(ART.gem, GEM_BASE, GEM_SKINS[g]);
+  }
+})();
+/* ---------- gold ----------
+   On some caves the treasure in the soil is gold rather than gems. The decoy
+   follows the treasure: real gold shines, fool's gold is dull and cracked.
+   The tell is the same shape of tell as gem vs shard, only warmer. */
+var GOLD_BASE = ['#f0c04a','#d99b28','#ffe08a','#e8ae33','#fff0b8'];
+var GOLD_SKINS = [
+  ['#f0c04a','#d99b28','#ffe08a','#e8ae33','#fff0b8'],   /* yellow gold */
+  ['#e3ad3f','#bd8521','#f7d97e','#cf9a2c','#ffeeb0'],   /* deep gold */
+  ['#f4d06a','#d4a83c','#fff0a8','#e6bb4c','#fffbd6']    /* pale gold */
+];
+function goldArt(skin){
+  var c = GOLD_SKINS[skin % GOLD_SKINS.length];
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">'
+    + '<path d="M20 58 C16 44 26 31 41 29 C50 18 69 18 77 31 C91 35 93 54 82 65 C80 79 61 87 47 83 C33 80 22 72 20 58 Z" fill="'+c[0]+'"/>'
+    + '<path d="M20 58 C16 44 26 31 41 29 C33 44 33 62 43 77 C33 74 22 70 20 58 Z" fill="'+c[1]+'"/>'
+    + '<path d="M41 29 C50 18 69 18 77 31 C66 33 56 42 52 55 C46 44 41 35 41 29 Z" fill="'+c[2]+'"/>'
+    + '<path d="M57 57 l11 6 -6 11 -11 -5 z" fill="'+c[3]+'"/>'
+    + '<path d="M33 44 c6 -3 12 -1 14 4" stroke="'+c[4]+'" stroke-width="3.2" fill="none" stroke-linecap="round" opacity="0.85"/>'
+    + '</svg>';
+}
+function foolArt(skin){
+  var c = GOLD_SKINS[skin % GOLD_SKINS.length];
+  return '<svg viewBox="0 0 100 100" aria-hidden="true">'
+    + '<path d="M20 58 C16 44 26 31 41 29 C50 18 69 18 77 31 C91 35 93 54 82 65 C80 79 61 87 47 83 C33 80 22 72 20 58 Z" fill="#b3a475"/>'
+    + '<path d="M20 58 C16 44 26 31 41 29 C33 44 33 62 43 77 C33 74 22 70 20 58 Z" fill="#8d7f54"/>'
+    + '<path d="M41 29 C50 18 69 18 77 31 C66 33 56 42 52 55 C46 44 41 35 41 29 Z" fill="#c9bc8f"/>'
+    + '<path d="M50 38 l9 11 -7 9 11 6" stroke="#6f6440" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+    + '<circle cx="66" cy="62" r="3.4" fill="#6f6440" opacity="0.7"/>'
+    + '</svg>';
+}
+for(var gs=0; gs<GOLD_SKINS.length; gs++){ ART['gold'+gs] = goldArt(gs); ART['fool'+gs] = foolArt(gs); }
+function treasureIsGold(){ return (Math.abs(S.level) % 3) === 2; }
+function goldSkin(){ return Math.abs(S.level) % GOLD_SKINS.length; }
+function typeName(t){
+  if(t === 'gem')   return treasureIsGold() ? 'Gold' : 'Gems';
+  if(t === 'shard') return treasureIsGold() ? "Fool's gold" : 'Shard';
+  return NAMES[t] || t;
+}
+
+/* ---------- chapters ----------
+   A chapter owns a whole find set, not just a palette: its own names, its own
+   art per skin, and its own number of skins. Only the underground exists today,
+   so every level belongs to the 'soil' chapter and swaps between the four root
+   and four gem skins. Adding the garden, sky and space chapters later is a data
+   change here plus their art - the level card, crates and hint all read the
+   chapter, so they will follow automatically. */
+var CHAPTERS = [
+  {id:'soil',   name:'Underground', from:0,  to:19,
+   a:'root', aName:'Roots', aSkins:4,
+   b:'gem',  bName:'Gems',  bSkins:4}
+];
+function chapterFor(level){
+  for(var i=0;i<CHAPTERS.length;i++){
+    if(level >= CHAPTERS[i].from && level <= CHAPTERS[i].to) return CHAPTERS[i];
+  }
+  return CHAPTERS[0];
+}
+function rootSkin(){ return Math.abs(S.level) % (chapterFor(S.level).aSkins || 4); }
+function gemSkin(){ return (Math.abs(S.level) + 1) % (chapterFor(S.level).bSkins || 4); }
+
 /* ---------- scenery (decorative, never tappable) ----------
    Flat props scattered through the dirt so the cave reads full.
    Muted, small and partly buried on purpose: nothing here may look
@@ -600,9 +691,13 @@ var JUNK_KEYS = ['box','pot','shoe'];
 function junkFor(i){ return JUNK[JUNK_KEYS[i % JUNK_KEYS.length]]; }
 
 function sprite(kind){
-  var url = SPRITES[kind];
+  var key = kind;
+  if(kind === 'root') key = 'root' + rootSkin();
+  else if(kind === 'gem') key = treasureIsGold() ? ('gold' + goldSkin()) : ('gem' + gemSkin());
+  else if(kind.indexOf('shard') === 0 && treasureIsGold()) key = 'fool' + goldSkin();
+  var url = SPRITES[key] || SPRITES[kind];
   if(url) return '<img src="'+url+'" alt="" draggable="false">';
-  return ART[kind];
+  return ART[key] || ART[kind];
 }
 
 /* ============================================================
@@ -635,8 +730,9 @@ var LEVELS = [
   {r:12, g:12, d:3, v:3}                                              /* 20 */
 ];
 LEVELS.forEach(function(L,i){
-  /* junk ramp: none before level 10, one or two in 10-14, more after */
-  L.j = i < 9 ? 0 : Math.min(4, 1 + Math.floor((i - 9) / 3));
+  /* junk ramp: the first blocker lands at level 5, then one more every four caves */
+  L.j = i < 4 ? 0 : Math.min(4, 1 + Math.floor((i - 4) / 4));
+  L.jFirst = (i === 4);
   /* every tap costs a move: items + junk + the same mistake margin as before */
   L.moves = L.r + L.g + L.j + (i < 2 ? 2 : 1);
   L.buried = 0.45 + (i/19)*0.33;      /* share of items under a mound */
@@ -733,7 +829,7 @@ function buildBins(L){
     var wrap = el('div','bin');
     wrap.innerHTML = '<div class="binIcon">'+sprite(b.type)+'</div>'
       + '<div class="binBody"><div class="binTop">'
-      +   '<span class="binName">'+NAMES[b.type]+'</span>'
+      +   '<span class="binName">'+typeName(b.type)+'</span>'
       +   '<span class="binCount">0/'+b.need+'</span>'
       + '</div><div class="bar"><i></i></div></div>';
     binsEl.appendChild(wrap);
@@ -1097,7 +1193,8 @@ function buildScene(L){
     var pl = placements[pi];
     var btn = el('button','item');
     btn.type = 'button';
-    btn.setAttribute('aria-label', pl.type.indexOf('shard')===0 ? 'Shard' : NAMES[pl.type]);
+    btn.setAttribute('aria-label', pl.type.indexOf('shard')===0 ? typeName('shard') : NAMES[pl.type]);
+    if(pl.type.indexOf('shard') === 0) btn.classList.add('decoy');
     btn.style.left = pl.xp.toFixed(2)+'%';
     btn.style.top  = pl.yp.toFixed(2)+'%';
     btn.innerHTML = '<span class="inner"><span class="art">'+sprite(pl.type)+'</span>'
@@ -1267,7 +1364,7 @@ function missingText(){
   var out = [];
   S.bins.forEach(function(b){
     var m = b.need - b.got;
-    if(m > 0) out.push(m+' '+(m===1 ? b.type : NAMES[b.type].toLowerCase()));
+    if(m > 0) out.push(m+' '+(b.type==='gem' ? typeName('gem').toLowerCase() : (m===1 ? b.type : NAMES[b.type].toLowerCase())));
   });
   return out.join(', ');
 }
@@ -1292,18 +1389,23 @@ function startCard(){
     + '<p class="cardSub">Tap what the bins ask for. Each tap costs a move.</p>'
     + '<div class="chips">'
     +   '<span class="chip"><span class="ci">'+sprite('root')+'</span>'+L.r+' roots</span>'
-    +   '<span class="chip"><span class="ci">'+sprite('gem')+'</span>'+L.g+' gems</span>'
+    +   '<span class="chip"><span class="ci">'+sprite('gem')+'</span>'+L.g+' '+(treasureIsGold() ? 'gold' : 'gems')+'</span>'
     + '</div>'
     + '<div class="warnBox">'
     +   '<div class="warnHead">Watch out for these</div>'
     +   '<div class="warnRow">'
-    +     '<div class="warnItem"><span class="wi">'+sprite('gem')+'</span><span class="wl">Gem<span>worth 1</span></span></div>'
-    +     '<div class="warnItem"><span class="wi">'+sprite(shardKey)+'</span><span class="wl">Shard<span>-1 move</span></span></div>'
+    +     '<div class="warnItem"><span class="wi">'+sprite('gem')+'</span><span class="wl">'+(treasureIsGold() ? 'Gold' : 'Gem')+'<span>worth 1</span></span></div>'
+    +     '<div class="warnItem"><span class="wi">'+sprite(shardKey)+'</span><span class="wl">'+(treasureIsGold() ? "Fool&rsquo;s gold" : 'Shard')+'<span>-1 move</span></span></div>'
     +   '</div>'
-    +   '<p class="warnTip">The gem sparkles. The shard is cracked glass and only costs you a move.</p>'
+    +   '<p class="warnTip">'+(treasureIsGold()
+          ? "The gold shines. Fool&rsquo;s gold is dull and cracked, and only costs you a move."
+          : 'The gem sparkles. The shard is cracked glass and only costs you a move.')+'</p>'
     + '</div>'
     + (L.j > 0 ? '<div class="junkNote"><span class="jn">'+JUNK.box+'</span>'
-        + '<span class="jt"><b>Some finds sit under junk.</b> Tap the junk to toss it into the can - that costs a move too.</span></div>' : '')
+        + '<span class="jt">'+(L.jFirst
+            ? '<b>New: junk in the way.</b> Some finds sit under junk. Tap the junk to toss it into the can - it costs a move, so choose what to clear first.'
+            : '<b>Some finds sit under junk.</b> Tap the junk to toss it into the can - that costs a move too.')
+        + '</span></div>' : '')
     + '<button class="btn" id="startBtn" type="button">Start &middot; '+L.moves+' moves</button>'
     + (S.level > 0 ? '<button class="btn ghostBtn" id="restartBtn" type="button">Back to level 1</button>' : '');
   showCard(html);
@@ -1649,6 +1751,10 @@ window.__game = {
       trashVisible:!!(document.getElementById('trash') && !document.getElementById('trash').classList.contains('hidden')),
       levelJunk:(LEVELS[S.level]||{}).j||0,
       levelMoves:(LEVELS[S.level]||{}).moves||0,
+      chapter:(chapterFor(S.level)||{}).id,
+      treasure:treasureIsGold() ? 'gold' : 'gem',
+      rootSkin:rootSkin(),
+      gemSkin:gemSkin(),
       levelItems:(function(){var L=LEVELS[S.level];return L?(L.r+L.g):0;})(),
       introShown:S.introShown||0,
       introVisible:!!(introEl && introEl.classList.contains('show')),
