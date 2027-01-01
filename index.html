@@ -37,10 +37,10 @@ body{
 
 /* ---------- HUD ---------- */
 #hud{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px var(--pad) 4px;flex:none}
-#lvWrap{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
-#lvTop{display:flex;align-items:baseline;gap:7px}
-#lvLabel{font-size:13px;font-weight:800;letter-spacing:.01em;white-space:nowrap}
-#zoneName{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft)}
+#lvWrap{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1;overflow:hidden}
+#lvTop{display:flex;align-items:baseline;gap:7px;overflow:hidden;white-space:nowrap}
+#lvLabel{font-size:12px;font-weight:800;letter-spacing:.01em;white-space:nowrap}
+#zoneName{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
 #prog{height:5px;border-radius:3px;background:#e4d6c2;overflow:hidden;max-width:190px}
 #progFill{height:100%;width:0;border-radius:3px;background:var(--ink);transition:width .35s ease}
 #movesPill{
@@ -264,6 +264,29 @@ body{
   border:2px solid rgba(255,255,255,.1)}
 .intCount{font-size:54px;font-weight:800;color:var(--cream);font-variant-numeric:tabular-nums;line-height:1}
 .intNote{font-size:12px;color:rgba(244,236,224,.6);margin:16px 0 0;line-height:1.45;max-width:290px}
+/* ---------- junk blockers ---------- */
+.junk{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;margin:0;
+  display:block;cursor:pointer;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5));
+  transition:transform .16s ease;will-change:transform}
+.junk svg{display:block;width:100%;height:100%}
+.junk:active{transform:translate(-50%,-50%) scale(.93)}
+.junkToss{position:fixed;z-index:70;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))}
+.junkToss svg{display:block;width:100%;height:100%}
+#trash{flex:none;width:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:6px 4px 5px;
+  transition:border-color .2s ease,background .2s ease}
+#trash.hidden{display:none}
+#trash svg{width:24px;height:24px;display:block}
+#trashCount{font-size:10px;font-weight:800;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+#trash.pop{animation:binPop .42s ease}
+#trash.done{border-color:var(--good);border-style:solid;background:#eff8f1}
+#trash.done #trashCount{color:var(--good)}
+.junkNote{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:10px 11px;border-radius:14px;
+  background:#f6efe4;border:2px solid #e6d9c6;text-align:left}
+.junkNote .jn{width:34px;height:34px;flex:none}
+.junkNote .jn svg{display:block;width:100%;height:100%}
+.junkNote .jt{font-size:11.5px;font-weight:700;line-height:1.35;color:#6b5540}
+.junkNote .jt b{color:var(--ink)}
 /* ---------- journey intro ---------- */
 #intro{position:fixed;inset:0;z-index:100;display:none;background:#170d05;overflow:hidden;
   opacity:1;transition:opacity .42s ease}
@@ -322,7 +345,14 @@ body{
     <div id="movesPill"><span id="movesNum">7</span><span id="movesLbl">moves</span></div>
   </div>
   <div id="sceneWrap"><div id="scene"></div></div>
-  <div id="bins"></div>
+  <div id="bins"><div id="trash" class="hidden">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 7h14l-1.4 13.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8z" fill="none" stroke="#8a7360" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M3.5 7h17M9.5 4.5h5" stroke="#8a7360" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M10 11v7M14 11v7" stroke="#8a7360" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <span id="trashCount">0/0</span>
+  </div></div>
 </div>
 <div id="overlay"><div id="card"></div></div>
 <div id="interstitial"></div>
@@ -463,7 +493,7 @@ var SCENERY = {
     +'<circle cx="40" cy="54" r="3" fill="#8a6644"/>'
     +'</svg>'
 };
-var SCENERY_KEYS = ['jar','key','coin','spoon','worm','snail','fossil','bone','shoe'];
+var SCENERY_KEYS = ['jar','key','coin','spoon','worm','snail','fossil','bone'];
 
 function buildScenery(layer, placements, fit, itemPx){
   var count = 12 + (S.level % 4);   /* 12-15 props */
@@ -510,6 +540,41 @@ function buildScenery(layer, placements, fit, itemPx){
   S.decoCount = made;
 }
 
+
+/* ---------- junk (blockers on later levels) ----------
+   Junk sits on top of a collectible. It is much larger and bolder than
+   the scenery props, it takes a tap of its own, and tossing it costs a
+   move - so a blocked find costs two moves in total. */
+var JUNK = {
+  box:'<svg viewBox="0 0 100 100" aria-hidden="true">'
+    +'<path d="M14 38 h72 v50 h-72 z" fill="#c69a63"/>'
+    +'<path d="M14 38 h36 v50 h-36 z" fill="#b0854f"/>'
+    +'<path d="M14 30 h34 l-6 10 h-34 z" fill="#d8b184"/>'
+    +'<path d="M52 30 h34 l6 10 h-34 z" fill="#d8b184"/>'
+    +'<rect x="42" y="30" width="16" height="58" fill="#a8814c" opacity="0.55"/>'
+    +'<rect x="44" y="46" width="12" height="26" rx="2" fill="#f0dcbd" opacity="0.75"/>'
+    +'<path d="M14 66 h72" stroke="#8f6a3c" stroke-width="2.4" opacity="0.6"/>'
+    +'</svg>',
+  pot:'<svg viewBox="0 0 100 100" aria-hidden="true">'
+    +'<path d="M26 34 h48 l-6 46 c-1 6 -6 9 -18 9 c-12 0 -17 -3 -18 -9 z" fill="#b5623c"/>'
+    +'<path d="M26 34 h24 l-3 55 c-9 -1 -13 -4 -14 -9 z" fill="#9c4f2e"/>'
+    +'<path d="M22 28 h56 v9 h-56 z" fill="#c97148"/>'
+    +'<path d="M46 22 h14 l-2 6 h-10 z" fill="#8f4626"/>'
+    +'<path d="M60 44 l6 8 l-7 5 l5 9" stroke="#7d3a1f" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    +'<path d="M32 62 h20" stroke="#d98a63" stroke-width="3" opacity="0.5" stroke-linecap="round"/>'
+    +'</svg>',
+  shoe:'<svg viewBox="0 0 100 100" aria-hidden="true">'
+    +'<path d="M12 58 c0 -10 8 -16 18 -16 h12 c5 0 8 -5 11 -10 c5 -8 12 -11 20 -7 c13 5 19 15 19 27 c0 7 -6 11 -15 11 H24 c-8 0 -12 -3 -12 -5 z" fill="#7a5636"/>'
+    +'<path d="M12 58 h80 c0 10 -6 15 -15 15 H26 c-9 0 -14 -5 -14 -15 z" fill="#4e3722"/>'
+    +'<path d="M30 50 c6 -4 14 -4 20 0" stroke="#7d5c42" stroke-width="3" fill="none" stroke-linecap="round"/>'
+    +'<circle cx="34" cy="55" r="3.2" fill="#8a6644"/>'
+    +'<circle cx="52" cy="55" r="3.2" fill="#8a6644"/>'
+    +'</svg>'
+};
+var JUNK_KEYS = ['box','pot','shoe'];
+
+function junkFor(i){ return JUNK[JUNK_KEYS[i % JUNK_KEYS.length]]; }
+
 function sprite(kind){
   var url = SPRITES[kind];
   if(url) return '<img src="'+url+'" alt="" draggable="false">';
@@ -544,7 +609,10 @@ var LEVELS = [
   {r:12, g:12, d:3, v:3}
 ];
 LEVELS.forEach(function(L,i){
-  L.moves = L.r + L.g + (i < 7 ? 2 : 1);
+  /* junk ramp: none before level 10, one or two in 10-14, more after */
+  L.j = i < 9 ? 0 : Math.min(4, 1 + Math.floor((i - 9) / 3));
+  /* every tap costs a move: items + junk + the same mistake margin as before */
+  L.moves = L.r + L.g + L.j + (i < 7 ? 2 : 1);
   L.buried = 0.45 + (i/19)*0.33;      /* share of items under a mound */
   L.mound = 40 + (i/19)*10;           /* mound height, % of the item */
 });
@@ -567,7 +635,8 @@ var flashRed  = null;
 var S = {
   level:0, moves:0, phase:'card',
   bins:[], items:[], rows:0, cols:4, maxLevel:0, adsWatched:0,
-  hintsUsed:0, interstitials:0, adMode:null, decoCount:0, introShown:0
+  hintsUsed:0, interstitials:0, adMode:null, decoCount:0, introShown:0,
+  junkTotal:0, junkTossed:0
 };
 
 /* ---------- helpers ---------- */
@@ -647,6 +716,23 @@ function buildBins(L){
     b.barEl = wrap.querySelector('.bar i');
     return b;
   });
+  ensureTrash();
+}
+
+/* the junk can lives at the end of the crate row and is rebuilt with it */
+function ensureTrash(){
+  var can = document.getElementById('trash');
+  if(!can){
+    can = el('div','hidden');
+    can.id = 'trash';
+    can.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">'
+      + '<path d="M5 7h14l-1.4 13.2a2 2 0 0 1-2 1.8H8.4a2 2 0 0 1-2-1.8z" fill="none" stroke="#8a7360" stroke-width="1.8" stroke-linejoin="round"/>'
+      + '<path d="M3.5 7h17M9.5 4.5h5" stroke="#8a7360" stroke-width="1.8" stroke-linecap="round"/>'
+      + '<path d="M10 11v7M14 11v7" stroke="#8a7360" stroke-width="1.6" stroke-linecap="round"/>'
+      + '</svg><span id="trashCount">0/0</span>';
+  }
+  if(can.parentNode !== binsEl) binsEl.appendChild(can);
+  return can;
 }
 
 /* ---------- scene ---------- */
@@ -856,6 +942,15 @@ function buildScene(L){
     }
   }
 
+  /* which collectibles sit under junk (never a shard) */
+  var blockable = [];
+  for(var bi=0; bi<placements.length; bi++){
+    if(placements[bi].type.indexOf('shard') !== 0) blockable.push(bi);
+  }
+  shuffle(blockable);
+  var junkOn = {};
+  for(var bj=0; bj<L.j && bj<blockable.length; bj++) junkOn[blockable[bj]] = true;
+
   /* scenery layer: added before the items so props always sit behind them */
   var decoLayer = el('i','decoLayer');
   sceneEl.appendChild(decoLayer);
@@ -874,8 +969,30 @@ function buildScene(L){
       + '</span>';
     (function(b,t){ b.addEventListener('click', function(){ pick(b,t); }); })(btn, pl.type);
     sceneEl.appendChild(btn);
-    S.items.push({type:pl.type, el:btn, taken:false});
+    S.items.push({type:pl.type, el:btn, taken:false, blocked:!!junkOn[pi]});
   }
+
+  /* the junk itself: a separate button on top, so the tap lands on it first */
+  S.junkTotal = 0; S.junkTossed = 0;
+  var junkN = 0;
+  for(var ji=0; ji<placements.length; ji++){
+    if(!junkOn[ji]) continue;
+    var it = S.items[ji];
+    var jb = el('button','junk');
+    jb.type = 'button';
+    jb.setAttribute('aria-label','Junk - tap to toss it');
+    jb.style.left = placements[ji].xp.toFixed(2)+'%';
+    jb.style.top  = placements[ji].yp.toFixed(2)+'%';
+    var jsize = Math.round(itemPx*1.26);
+    jb.style.width = jsize+'px';
+    jb.style.height = jsize+'px';
+    jb.innerHTML = junkFor(junkN++);
+    (function(item, elm){ elm.addEventListener('click', function(ev){ if(ev && ev.stopPropagation) ev.stopPropagation(); tossJunk(item, elm); }); })(it, jb);
+    sceneEl.appendChild(jb);
+    it.junkEl = jb;
+    S.junkTotal++;
+  }
+  renderTrash();
 }
 
 /* ---------- picking ---------- */
@@ -884,6 +1001,7 @@ function pick(btn, type){
   var item = null;
   for(var i=0;i<S.items.length;i++){ if(S.items[i].el === btn){ item = S.items[i]; break; } }
   if(!item || item.taken) return;
+  if(item.blocked) return;                 /* the junk on top has to go first */
   item.taken = true;
 
   if(type.indexOf('shard') === 0){
@@ -919,6 +1037,57 @@ function pick(btn, type){
   buzz(9);
   renderMoves(true);
   setTimeout(function(){ if(btn.parentNode) btn.parentNode.removeChild(btn); }, 320);
+  checkEnd();
+}
+
+/* ---------- junk ---------- */
+function renderTrash(){
+  var can = ensureTrash();
+  if(!can) return;
+  if(!S.junkTotal){ can.classList.add('hidden'); can.classList.remove('done'); return; }
+  can.classList.remove('hidden');
+  var c = document.getElementById('trashCount');
+  if(c) c.textContent = S.junkTossed+'/'+S.junkTotal;
+  if(S.junkTossed >= S.junkTotal) can.classList.add('done');
+  else can.classList.remove('done');
+}
+
+function tossJunk(item, junkEl){
+  if(S.phase !== 'playing') return;
+  if(!item || !item.blocked) return;
+  item.blocked = false;
+  item.junkEl = null;
+  S.junkTossed++;
+  S.moves--;
+  renderMoves(true);
+
+  try{
+    var from = junkEl.getBoundingClientRect();
+    var canEl = document.getElementById('trash');
+    var to = canEl ? canEl.getBoundingClientRect() : from;
+    var g = el('div','junkToss');
+    g.style.width = from.width+'px';
+    g.style.height = from.height+'px';
+    g.style.left = from.left+'px';
+    g.style.top = from.top+'px';
+    g.innerHTML = junkEl.innerHTML;
+    document.body.appendChild(g);
+    var dx = (to.left + to.width/2) - (from.left + from.width/2);
+    var dy = (to.top + to.height/2) - (from.top + from.height/2);
+    var anim = g.animate([
+      {transform:'translate(0px,0px) rotate(0deg) scale(1)', opacity:1},
+      {transform:'translate('+(dx*0.45).toFixed(1)+'px,'+(dy*0.45 - 52).toFixed(1)+'px) rotate(150deg) scale(0.8)', opacity:1, offset:0.55},
+      {transform:'translate('+dx.toFixed(1)+'px,'+dy.toFixed(1)+'px) rotate(320deg) scale(0.28)', opacity:0}
+    ], {duration:540, easing:'cubic-bezier(.4,.1,.4,1)'});
+    anim.onfinish = function(){ if(g.parentNode) g.parentNode.removeChild(g); };
+    setTimeout(function(){ if(g.parentNode) g.parentNode.removeChild(g); }, 900);
+  }catch(e){}
+
+  if(junkEl && junkEl.parentNode) junkEl.parentNode.removeChild(junkEl);
+  var can2 = document.getElementById('trash');
+  if(can2){ can2.classList.remove('pop'); void can2.offsetWidth; can2.classList.add('pop'); }
+  renderTrash();
+  buzz([14, 26, 14]);
   checkEnd();
 }
 
@@ -997,6 +1166,8 @@ function startCard(){
     +   '</div>'
     +   '<p class="warnTip">The gem sparkles. The shard is cracked glass and only costs you a move.</p>'
     + '</div>'
+    + (L.j > 0 ? '<div class="junkNote"><span class="jn">'+JUNK.box+'</span>'
+        + '<span class="jt"><b>Some finds sit under junk.</b> Tap the junk to toss it into the can - that costs a move too.</span></div>' : '')
     + '<button class="btn" id="startBtn" type="button">Start &middot; '+L.moves+' moves</button>'
     + (S.level > 0 ? '<button class="btn ghostBtn" id="restartBtn" type="button">Back to level 1</button>' : '');
   showCard(html);
@@ -1201,7 +1372,7 @@ function claimAd(){
 
 /* marks the area where one still-needed item is buried */
 function hintTarget(){
-  var i, b, it, bin, fallback = null;
+  var i, b, it, bin, fallback = null, blockedFallback = null;
   for(i=0;i<S.items.length;i++){
     it = S.items[i];
     if(it.taken) continue;
@@ -1209,10 +1380,11 @@ function hintTarget(){
     bin = null;
     for(b=0;b<S.bins.length;b++){ if(S.bins[b].type === it.type){ bin = S.bins[b]; break; } }
     if(!bin || bin.got >= bin.need) continue;
+    if(it.blocked){ if(!blockedFallback) blockedFallback = it; continue; }
     if(!fallback) fallback = it;
     if(it.el.querySelector('.mound')) return it;
   }
-  return fallback;
+  return fallback || blockedFallback;
 }
 
 function showHint(){
@@ -1328,6 +1500,14 @@ window.__game = {
       adsWatched:S.adsWatched,
       hintsUsed:S.hintsUsed,
       decoCount:S.decoCount||0,
+      junkTotal:S.junkTotal||0,
+      junkTossed:S.junkTossed||0,
+      junkOnScreen:document.querySelectorAll('.junk').length,
+      blockedLeft:S.items.filter(function(i){return i.blocked;}).length,
+      trashVisible:!!(document.getElementById('trash') && !document.getElementById('trash').classList.contains('hidden')),
+      levelJunk:(LEVELS[S.level]||{}).j||0,
+      levelMoves:(LEVELS[S.level]||{}).moves||0,
+      levelItems:(function(){var L=LEVELS[S.level];return L?(L.r+L.g):0;})(),
       introShown:S.introShown||0,
       introVisible:!!(introEl && introEl.classList.contains('show')),
       mapBtnVisible:!!(document.getElementById('mapBtn') && !document.getElementById('mapBtn').classList.contains('hidden')),
