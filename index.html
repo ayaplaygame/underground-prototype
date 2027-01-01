@@ -37,13 +37,12 @@ body{
 
 /* ---------- HUD ---------- */
 #hud{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px var(--pad) 4px;flex:none}
-#lvWrap{display:flex;flex-direction:column;gap:5px;min-width:0}
-#lvLabel{font-size:13px;font-weight:800;letter-spacing:.01em}
-#lvLabel b{font-weight:800}
-#dots{display:flex;gap:5px}
-.dot{width:14px;height:5px;border-radius:3px;background:#e0d2be}
-.dot.on{background:var(--accent)}
-.dot.now{background:var(--ink)}
+#lvWrap{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1}
+#lvTop{display:flex;align-items:baseline;gap:7px}
+#lvLabel{font-size:13px;font-weight:800;letter-spacing:.01em;white-space:nowrap}
+#zoneName{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft)}
+#prog{height:5px;border-radius:3px;background:#e4d6c2;overflow:hidden;max-width:190px}
+#progFill{height:100%;width:0;border-radius:3px;background:var(--ink);transition:width .35s ease}
 #movesPill{
   display:flex;align-items:baseline;gap:5px;flex:none;
   background:var(--ink);color:var(--cream);
@@ -55,28 +54,15 @@ body{
 #movesLbl{font-size:9px;letter-spacing:.14em;text-transform:uppercase;opacity:.62}
 #movesPill.low{background:var(--bad)}
 #movesPill.hit{animation:pillHit .38s ease}
-@keyframes pillHit{
-  0%{transform:scale(1)}
-  35%{transform:scale(1.16)}
-  100%{transform:scale(1)}
-}
+@keyframes pillHit{0%{transform:scale(1)}35%{transform:scale(1.16)}100%{transform:scale(1)}}
 
 /* ---------- scene ---------- */
 #sceneWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px var(--pad)}
 #scene{
   position:relative;overflow:hidden;border-radius:22px;
-  background:
-    radial-gradient(115% 80% at 50% -6%, #553a22 0%, #3a2513 42%, #241609 78%, #170d05 100%);
+  background:radial-gradient(115% 80% at 50% -6%, #553a22 0%, #3a2513 42%, #241609 78%, #170d05 100%);
   box-shadow:inset 0 0 0 3px #2b1a0c, 0 12px 26px rgba(70,45,20,.22);
   flex:none;
-}
-#scene::before{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:
-    radial-gradient(60% 12% at 20% 22%, rgba(255,214,160,.06), transparent 70%),
-    radial-gradient(50% 10% at 78% 44%, rgba(255,214,160,.05), transparent 70%),
-    radial-gradient(70% 14% at 45% 68%, rgba(255,214,160,.045), transparent 70%),
-    radial-gradient(40% 8% at 66% 86%, rgba(255,214,160,.04), transparent 70%);
 }
 .pebble{position:absolute;border-radius:50%;background:#54381c;opacity:.5;pointer-events:none}
 .rock{position:absolute;pointer-events:none;background:#3c2716;border-radius:46% 54% 58% 42% / 52% 44% 56% 48%;opacity:.85}
@@ -91,10 +77,9 @@ body{
 }
 .item .inner{position:relative;display:block;width:100%;height:100%}
 .item .art{position:relative;display:block;width:100%;height:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
-.item .art svg{display:block;width:100%;height:100%}
+.item .art svg,.item .art img{display:block;width:100%;height:100%;object-fit:contain}
 .mound{
-  position:absolute;left:50%;bottom:-3%;width:142%;height:40%;
-  transform:translateX(-50%);
+  position:absolute;left:50%;bottom:-3%;width:142%;
   background:linear-gradient(180deg,#7d5731 0%,#65431f 55%,#4a2f14 100%);
   border-radius:50% 50% 46% 46% / 64% 64% 36% 36%;
   box-shadow:inset 0 -3px 0 rgba(0,0,0,.16), 0 -1px 0 rgba(255,205,150,.13);
@@ -111,7 +96,7 @@ body{
 }
 .item.bad{opacity:.15;transition:opacity .45s ease .12s;pointer-events:none}
 .ghost{position:fixed;z-index:60;pointer-events:none;will-change:transform,opacity}
-.ghost svg{display:block;width:100%;height:100%}
+.ghost svg,.ghost img{display:block;width:100%;height:100%}
 
 /* ---------- bins ---------- */
 #bins{display:flex;gap:10px;padding:8px var(--pad) 2px;flex:none}
@@ -121,7 +106,7 @@ body{
   padding:8px 11px;transition:border-color .2s ease,background .2s ease,transform .2s ease;
 }
 .bin .binIcon{width:28px;height:28px;flex:none}
-.bin .binIcon svg{display:block;width:100%;height:100%}
+.bin .binIcon svg,.bin .binIcon img{display:block;width:100%;height:100%}
 .binBody{flex:1;min-width:0}
 .binTop{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
 .binName{font-size:12px;font-weight:800}
@@ -132,11 +117,7 @@ body{
 .bin.done .binCount{color:var(--good)}
 .bin.done .bar i{background:var(--good)}
 .bin.pop{animation:binPop .4s ease}
-@keyframes binPop{
-  0%{transform:scale(1)}
-  40%{transform:scale(1.045)}
-  100%{transform:scale(1)}
-}
+@keyframes binPop{0%{transform:scale(1)}40%{transform:scale(1.045)}100%{transform:scale(1)}}
 
 /* ---------- overlay ---------- */
 #overlay{
@@ -165,17 +146,13 @@ body{
   padding:5px 10px 5px 7px;font-size:12px;font-weight:800;
 }
 .chip .ci{width:19px;height:19px;flex:none}
-.chip .ci svg{display:block;width:100%;height:100%}
-.chip .cn{color:var(--ink-soft);font-variant-numeric:tabular-nums}
-.warnBox{
-  margin:15px 0 0;padding:13px 12px 11px;border-radius:16px;
-  background:#fdf1ec;border:2px solid #f2d3c7;
-}
+.chip .ci svg,.chip .ci img{display:block;width:100%;height:100%}
+.warnBox{margin:15px 0 0;padding:13px 12px 11px;border-radius:16px;background:#fdf1ec;border:2px solid #f2d3c7}
 .warnHead{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#b4432a}
 .warnRow{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 8px}
 .warnItem{display:flex;flex-direction:column;align-items:center;gap:5px;width:76px}
 .warnItem .wi{width:42px;height:42px}
-.warnItem .wi svg{display:block;width:100%;height:100%}
+.warnItem .wi svg,.warnItem .wi img{display:block;width:100%;height:100%}
 .warnItem .wl{font-size:10px;font-weight:800;line-height:1.2;color:var(--ink)}
 .warnItem .wl span{display:block;font-weight:700;color:var(--ink-soft);font-size:9.5px}
 .warnTip{font-size:11.5px;color:#8a4a33;line-height:1.35;margin:0;font-weight:600}
@@ -187,7 +164,7 @@ body{
   cursor:pointer;transition:transform .12s ease,opacity .2s ease;
 }
 .btn:active{transform:scale(.975)}
-.btn.ghostBtn{background:transparent;color:var(--ink-soft);margin-top:8px;padding:11px;font-size:13px}
+.btn.ghostBtn{background:transparent;color:var(--ink-soft);margin-top:8px;padding:11px;font-size:12.5px;font-weight:800}
 .winMark{width:58px;height:58px;margin:0 auto 2px;border-radius:50%;background:#3f9e58;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(63,158,88,.32);animation:markPop .45s cubic-bezier(.2,.9,.3,1.5)}
 .winMark svg{width:32px;height:32px;display:block}
 @keyframes markPop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
@@ -196,16 +173,19 @@ body{
 .stat .sv{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
 .stat .sl{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--ink-soft)}
 .flashRed{position:absolute;inset:0;z-index:40;pointer-events:none;background:rgba(209,68,43,.16);box-shadow:inset 0 0 0 5px var(--bad);opacity:0;transition:opacity .15s ease;border-radius:22px}
-.minus1{position:fixed;z-index:56;pointer-events:none;font-size:16px;font-weight:800;color:#fff;background:var(--bad);border-radius:999px;padding:2px 9px 3px;box-shadow:0 5px 12px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
 .flashRed.on{opacity:1}
+.minus1{position:fixed;z-index:56;pointer-events:none;font-size:16px;font-weight:800;color:#fff;background:var(--bad);border-radius:999px;padding:2px 9px 3px;box-shadow:0 5px 12px rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="hud">
     <div id="lvWrap">
-      <div id="lvLabel">Level <b id="lvNum">1</b></div>
-      <div id="dots"></div>
+      <div id="lvTop">
+        <span id="lvLabel">Level <b id="lvNum">1</b> / <span id="lvTotal">20</span></span>
+        <span id="zoneName">Underground</span>
+      </div>
+      <div id="prog"><div id="progFill"></div></div>
     </div>
     <div id="movesPill"><span id="movesNum">7</span><span id="movesLbl">moves</span></div>
   </div>
@@ -218,7 +198,13 @@ body{
 (function(){
 "use strict";
 
-/* ============ art ============ */
+/* ============================================================
+   ART
+   Flat vector placeholder art. To swap in generated sprites,
+   put a URL in SPRITES and it is used instead of the inline SVG.
+   ============================================================ */
+var SPRITES = {root:'', gem:'', shard1:'', shard2:'', shard3:''};
+
 var ART = {
   root:'<svg viewBox="0 0 100 100" aria-hidden="true">'
     +'<path d="M50 6 C57 20 61 33 60 50 C59 68 55 82 50 95 C45 82 41 68 40 50 C39 33 43 20 50 6 Z" fill="#dd9040"/>'
@@ -227,6 +213,7 @@ var ART = {
     +'<path d="M50 52 C59 55 67 63 73 76 C64 71 56 67 50 64 Z" fill="#c87f33"/>'
     +'<path d="M46 14 C47 22 48 30 48 38" stroke="#f3c489" stroke-width="3" stroke-linecap="round" opacity="0.65" fill="none"/>'
     +'</svg>',
+
   gem:'<svg viewBox="0 0 100 100" aria-hidden="true">'
     +'<path d="M50 16 L76 42 L50 92 L24 42 Z" fill="#3ec5e0"/>'
     +'<path d="M50 16 L76 42 L50 92 Z" fill="#1b93b0" opacity="0.62"/>'
@@ -236,47 +223,93 @@ var ART = {
     +'<path d="M79 9 l2.6 6.4 6.4 2.6 -6.4 2.6 -2.6 6.4 -2.6 -6.4 -6.4 -2.6 6.4 -2.6 Z" fill="#ffffff"/>'
     +'<path d="M14 62 l1.7 4.1 4.1 1.7 -4.1 1.7 -1.7 4.1 -1.7 -4.1 -4.1 -1.7 4.1 -1.7 Z" fill="#ffffff" opacity="0.75"/>'
     +'</svg>',
-  shard:'<svg viewBox="0 0 100 100" aria-hidden="true">'
+
+  /* shard variants: 1 obvious -> 3 closest to a gem */
+  shard1:'<svg viewBox="0 0 100 100" aria-hidden="true">'
     +'<path d="M48 14 L75 41 L55 90 L27 45 Z" fill="#a9bdc9"/>'
     +'<path d="M48 14 L75 41 L55 90 Z" fill="#7d95a4" opacity="0.6"/>'
     +'<path d="M48 14 L56 41 L44 58 L52 78" stroke="#5d707c" stroke-width="4.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'
     +'<path d="M62 24 L56 34 L63 40" stroke="#5d707c" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>'
     +'<path d="M43 22 L36 40" stroke="#e9f2f7" stroke-width="3" fill="none" opacity="0.55" stroke-linecap="round"/>'
+    +'</svg>',
+
+  shard2:'<svg viewBox="0 0 100 100" aria-hidden="true">'
+    +'<path d="M49 14 L76 41 L54 90 L26 44 Z" fill="#9dc0cf"/>'
+    +'<path d="M49 14 L76 41 L54 90 Z" fill="#6f95a6" opacity="0.58"/>'
+    +'<path d="M49 14 L57 41 L45 58 L53 78" stroke="#5d7683" stroke-width="3.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'
+    +'<path d="M44 22 L37 40" stroke="#eaf4f9" stroke-width="3" fill="none" opacity="0.6" stroke-linecap="round"/>'
+    +'<path d="M78 12 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6 Z" fill="#ffffff" opacity="0.55"/>'
+    +'</svg>',
+
+  shard3:'<svg viewBox="0 0 100 100" aria-hidden="true">'
+    +'<path d="M50 15 L77 42 L53 91 L25 43 Z" fill="#8fc2d6"/>'
+    +'<path d="M50 15 L77 42 L53 91 Z" fill="#5f8fa3" opacity="0.55"/>'
+    +'<path d="M50 15 L58 42 L46 59 L54 79" stroke="#547485" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>'
+    +'<path d="M24 43 L77 42" stroke="#dcf2fa" stroke-width="2" opacity="0.45"/>'
+    +'<path d="M79 11 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="#ffffff" opacity="0.8"/>'
     +'</svg>'
 };
 
-/* ============ levels ============ */
-/* moves = needed + 1 spare. Decoys live in the scene and cost a move each,
-   so at every level one decoy tap is survivable and two is a loss. */
+function sprite(kind){
+  var url = SPRITES[kind];
+  if(url) return '<img src="'+url+'" alt="" draggable="false">';
+  return ART[kind];
+}
+
+/* ============================================================
+   LEVELS - 20 in the underground zone.
+   r roots, g gems, d decoys, v shard variant (1 obvious .. 3 subtle)
+   moves = r + g + margin (margin 2 early, 1 from level 8)
+   ============================================================ */
 var LEVELS = [
-  {bins:[{type:'root',need:3},{type:'gem',need:2}], decoys:2, moves:6},
-  {bins:[{type:'root',need:4},{type:'gem',need:3}], decoys:2, moves:8},
-  {bins:[{type:'root',need:5},{type:'gem',need:4}], decoys:2, moves:10},
-  {bins:[{type:'root',need:6},{type:'gem',need:5}], decoys:3, moves:12},
-  {bins:[{type:'root',need:7},{type:'gem',need:6}], decoys:3, moves:14}
+  {r:3,  g:2,  d:1, v:1},
+  {r:3,  g:3,  d:1, v:1},
+  {r:4,  g:3,  d:1, v:1},
+  {r:4,  g:4,  d:2, v:1},
+  {r:5,  g:4,  d:2, v:1},
+  {r:5,  g:5,  d:2, v:1},
+  {r:6,  g:5,  d:2, v:2},
+  {r:6,  g:6,  d:2, v:2},
+  {r:7,  g:6,  d:2, v:2},
+  {r:7,  g:7,  d:2, v:2},
+  {r:8,  g:7,  d:2, v:2},
+  {r:8,  g:8,  d:3, v:2},
+  {r:9,  g:8,  d:3, v:2},
+  {r:9,  g:9,  d:3, v:3},
+  {r:10, g:9,  d:3, v:3},
+  {r:10, g:10, d:3, v:3},
+  {r:11, g:10, d:3, v:3},
+  {r:11, g:11, d:3, v:3},
+  {r:12, g:11, d:3, v:3},
+  {r:12, g:12, d:3, v:3}
 ];
+LEVELS.forEach(function(L,i){
+  L.moves = L.r + L.g + (i < 7 ? 2 : 1);
+  L.buried = 0.45 + (i/19)*0.33;      /* share of items under a mound */
+  L.mound = 40 + (i/19)*10;           /* mound height, % of the item */
+});
+
 var NAMES = {root:'Roots', gem:'Gems', shard:'Shard'};
+var SHARD_LABEL = {1:'Shard', 2:'Shard', 3:'Shard'};
+var STORE_KEY = 'underground.level.v1';
 
 var sceneEl = document.getElementById('scene');
 var binsEl  = document.getElementById('bins');
-var dotsEl  = document.getElementById('dots');
 var overlay = document.getElementById('overlay');
 var cardEl  = document.getElementById('card');
 var movesPill = document.getElementById('movesPill');
 var movesNum  = document.getElementById('movesNum');
 var lvNumEl   = document.getElementById('lvNum');
+var lvTotalEl = document.getElementById('lvTotal');
+var progFill  = document.getElementById('progFill');
 var flashRed  = null;
 
 var S = {
-  level:0,
-  moves:0,
-  phase:'card',   /* card | playing | won | lost */
-  bins:[],        /* {type, need, got, el, countEl, barEl, wrapEl} */
-  items:[],       /* {type, el, taken} */
-  cleared:0
+  level:0, moves:0, phase:'card',
+  bins:[], items:[], rows:0, cols:4, maxLevel:0
 };
 
-/* ============ helpers ============ */
+/* ---------- helpers ---------- */
 function shuffle(a){
   for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
   return a;
@@ -287,49 +320,42 @@ function el(tag,cls,html){
   if(html!=null) d.innerHTML=html;
   return d;
 }
-function buzz(pattern){
-  try{ if(navigator.vibrate) navigator.vibrate(pattern); }catch(e){}
+function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+
+function saveProgress(){
+  try{ localStorage.setItem(STORE_KEY, String(Math.max(S.maxLevel, S.level))); }catch(e){}
+}
+function loadProgress(){
+  try{
+    var v = parseInt(localStorage.getItem(STORE_KEY)||'0',10);
+    if(!isNaN(v) && v>0 && v<LEVELS.length) return v;
+  }catch(e){}
+  return 0;
+}
+function clearProgress(){
+  try{ localStorage.removeItem(STORE_KEY); }catch(e){}
 }
 
-/* ============ scene fitting ============ */
+/* ---------- layout ---------- */
 function fitScene(){
   var wrap = document.getElementById('sceneWrap');
   var availW = Math.max(140, wrap.clientWidth - 28);
   var availH = Math.max(140, wrap.clientHeight - 8);
   var w = Math.min(availW, 520);
   var h = availH;
-  if (w/h > 0.86) w = h*0.86;          /* short/wide window */
-  if (w/h < 0.52) h = w/0.52;          /* very tall phone */
-  w = Math.min(w, availW);
-  h = Math.min(h, availH);
+  if (w/h > 0.86) w = h*0.86;
+  if (w/h < 0.52) h = w/0.52;
+  w = Math.min(w, availW); h = Math.min(h, availH);
   sceneEl.style.width = Math.round(w)+'px';
   sceneEl.style.height = Math.round(h)+'px';
-  sizeItems(w, h);
   return {w:Math.round(w), h:Math.round(h)};
 }
 
-function sizeItems(w, h){
-  var rows = S.rows || 2;
-  var cols = S.cols || 4;
-  var topMargin = Math.max(38, h*0.09);
-  var rowH = (h - 2*topMargin)/rows;
-  var colWMax = Math.min(w/cols, 150);
-  var item = Math.round(Math.min(colWMax*0.70, rowH*0.55, 76));
-  item = Math.max(30, item);
-  document.documentElement.style.setProperty('--item', item+'px');
-  return item;
-}
-
-/* ============ HUD ============ */
-function renderDots(){
-  dotsEl.innerHTML = '';
-  for(var i=0;i<LEVELS.length;i++){
-    var d = el('i','dot');
-    if(i < S.level) d.className = 'dot on';
-    else if(i === S.level) d.className = 'dot now';
-    dotsEl.appendChild(d);
-  }
+/* ---------- HUD ---------- */
+function renderHud(){
   lvNumEl.textContent = String(S.level+1);
+  lvTotalEl.textContent = String(LEVELS.length);
+  progFill.style.width = ((S.level)/LEVELS.length*100).toFixed(1)+'%';
 }
 function renderMoves(hit){
   movesNum.textContent = String(S.moves);
@@ -341,26 +367,28 @@ function renderMoves(hit){
   }
 }
 
-/* ============ bins ============ */
+/* ---------- bins ---------- */
 function buildBins(L){
   binsEl.innerHTML = '';
-  S.bins = L.bins.map(function(b){
+  S.bins = [
+    {type:'root', need:L.r, got:0},
+    {type:'gem',  need:L.g, got:0}
+  ].map(function(b){
     var wrap = el('div','bin');
-    wrap.innerHTML = '<div class="binIcon">'+ART[b.type]+'</div>'
+    wrap.innerHTML = '<div class="binIcon">'+sprite(b.type)+'</div>'
       + '<div class="binBody"><div class="binTop">'
       +   '<span class="binName">'+NAMES[b.type]+'</span>'
       +   '<span class="binCount">0/'+b.need+'</span>'
       + '</div><div class="bar"><i></i></div></div>';
     binsEl.appendChild(wrap);
-    return {
-      type:b.type, need:b.need, got:0, wrapEl:wrap,
-      countEl:wrap.querySelector('.binCount'),
-      barEl:wrap.querySelector('.bar i')
-    };
+    b.wrapEl = wrap;
+    b.countEl = wrap.querySelector('.binCount');
+    b.barEl = wrap.querySelector('.bar i');
+    return b;
   });
 }
 
-/* ============ scene build ============ */
+/* ---------- scene ---------- */
 function buildScene(L){
   sceneEl.innerHTML = '';
   var fit = fitScene();
@@ -368,7 +396,6 @@ function buildScene(L){
   flashRed = el('i','flashRed');
   sceneEl.appendChild(flashRed);
 
-  /* background texture, purely decorative */
   for(var sb=0; sb<4; sb++){
     var band = el('i','strata');
     band.style.top = (8 + sb*24 + Math.random()*8).toFixed(1)+'%';
@@ -377,8 +404,7 @@ function buildScene(L){
   }
   var ROCKPOS = [[4,12,54],[93,26,38],[7,64,46],[91,78,60],[52,3,30],[46,96,34],[24,40,22],[70,58,26]];
   for(var rk=0; rk<ROCKPOS.length; rk++){
-    var rp = ROCKPOS[rk];
-    var rock = el('i','rock');
+    var rp = ROCKPOS[rk], rock = el('i','rock');
     rock.style.width = rp[2]+'px';
     rock.style.height = (rp[2]*0.62)+'px';
     rock.style.left = rp[0]+'%';
@@ -398,19 +424,18 @@ function buildScene(L){
     sceneEl.appendChild(pb);
   }
 
-  /* which item types are in the scene */
   var types = [];
-  L.bins.forEach(function(b){ for(var i=0;i<b.need;i++) types.push(b.type); });
-  for(var d=0; d<L.decoys; d++) types.push('shard');
+  for(var i=0;i<L.r;i++) types.push('root');
+  for(var j=0;j<L.g;j++) types.push('gem');
+  for(var d=0; d<L.d; d++) types.push('shard'+L.v);
   shuffle(types);
 
-  /* jittered grid, evenly distributed rows */
   var n = types.length;
-  var cols = Math.min(4, n);
+  var cols = n <= 8 ? 3 : (n <= 20 ? 4 : 5);
   var rows = Math.ceil(n/cols);
   var perRow = [], remaining = n;
-  for(var r=0;r<rows;r++){
-    var left = rows-r;
+  for(var r2=0;r2<rows;r2++){
+    var left = rows-r2;
     var c = Math.ceil(remaining/left);
     perRow.push(c);
     remaining -= c;
@@ -421,7 +446,7 @@ function buildScene(L){
   var avail = fit.h - 2*topMargin;
   var colWMax = Math.min(fit.w/cols, 150);
   var itemPx = Math.round(Math.min(colWMax*0.70, avail/rows*0.55, 76));
-  itemPx = Math.max(30, itemPx);
+  itemPx = Math.max(28, itemPx);
   var rowH = Math.min(avail/rows, itemPx*3.0);
   var blockH = rowH*rows;
   var rowTop = (fit.h - blockH)/2;
@@ -437,22 +462,21 @@ function buildScene(L){
       var type = types[idx++];
       var jx = (Math.random()-0.5) * colW * 0.10;
       var jy = (Math.random()-0.5) * rowH * 0.22;
-      var xpx = leftOff + (cc+0.5)*colW + jx;
-      var ypx = rowTop + (rr+0.5)*rowH + jy;
-      var xp = xpx/fit.w*100;
-      var yp = ypx/fit.h*100;
+      var xp = (leftOff + (cc+0.5)*colW + jx)/fit.w*100;
+      var yp = (rowTop + (rr+0.5)*rowH + jy)/fit.h*100;
       xp = Math.max(9, Math.min(91, xp));
       yp = Math.max(7, Math.min(93, yp));
 
       var btn = el('button','item');
       btn.type = 'button';
-      btn.setAttribute('aria-label', NAMES[type]);
+      btn.setAttribute('aria-label', type.indexOf('shard')===0 ? 'Shard' : NAMES[type]);
       btn.style.left = xp.toFixed(2)+'%';
       btn.style.top  = yp.toFixed(2)+'%';
 
-      var hidden = Math.random() < 0.55;
-      btn.innerHTML = '<span class="inner"><span class="art">'+ART[type]+'</span>'
-        + (hidden ? '<i class="mound"></i>' : '')
+      var buried = Math.random() < L.buried;
+      var moundH = (L.mound + (Math.random()*8-4)).toFixed(1);
+      btn.innerHTML = '<span class="inner"><span class="art">'+sprite(type)+'</span>'
+        + (buried ? '<i class="mound" style="height:'+moundH+'%"></i>' : '')
         + '</span>';
 
       (function(b,t){ b.addEventListener('click', function(){ pick(b,t); }); })(btn, type);
@@ -463,18 +487,15 @@ function buildScene(L){
   }
 }
 
-/* ============ picking ============ */
+/* ---------- picking ---------- */
 function pick(btn, type){
   if(S.phase !== 'playing') return;
   var item = null;
-  for(var i=0;i<S.items.length;i++){
-    if(S.items[i].el === btn){ item = S.items[i]; break; }
-  }
+  for(var i=0;i<S.items.length;i++){ if(S.items[i].el === btn){ item = S.items[i]; break; } }
   if(!item || item.taken) return;
   item.taken = true;
 
-  if(type === 'shard'){
-    /* decoy: costs a move, no progress */
+  if(type.indexOf('shard') === 0){
     S.moves--;
     btn.classList.add('bad');
     var rr = btn.getBoundingClientRect();
@@ -490,7 +511,6 @@ function pick(btn, type){
     return;
   }
 
-  /* real item: costs a move, fills its bin */
   S.moves--;
   var bin = null;
   for(var b=0;b<S.bins.length;b++){ if(S.bins[b].type === type){ bin = S.bins[b]; break; } }
@@ -514,8 +534,7 @@ function pick(btn, type){
 function floatMinus(x, y){
   try{
     var d = el('div','minus1','-1');
-    d.style.left = x+'px';
-    d.style.top = y+'px';
+    d.style.left = x+'px'; d.style.top = y+'px';
     document.body.appendChild(d);
     var a = d.animate([
       {transform:'translate(-50%,-50%) scale(.85)', opacity:0},
@@ -534,7 +553,7 @@ function flyToBin(btn, binEl, type){
     var g = el('div','ghost');
     g.style.width = a.width+'px';
     g.style.height = a.height+'px';
-    g.innerHTML = ART[type];
+    g.innerHTML = sprite(type);
     document.body.appendChild(g);
     var dx = (b.left + b.width/2) - (a.left + a.width/2);
     var dy = (b.top + b.height/2) - (a.top + a.height/2);
@@ -556,60 +575,56 @@ function missingText(){
   });
   return out.join(', ');
 }
-
-function allDone(){
-  return S.bins.every(function(b){ return b.got >= b.need; });
-}
-
+function allDone(){ return S.bins.every(function(b){ return b.got >= b.need; }); }
 function checkEnd(){
   if(allDone()){ win(); return; }
   if(S.moves <= 0){ lose(); return; }
 }
 
-/* ============ overlays ============ */
-function showCard(html){
-  cardEl.innerHTML = html;
-  overlay.classList.add('show');
-}
-function hideCard(){
-  overlay.classList.remove('show');
-}
+/* ---------- cards ---------- */
+function showCard(html){ cardEl.innerHTML = html; overlay.classList.add('show'); }
+function hideCard(){ overlay.classList.remove('show'); }
 
 function startCard(){
   S.phase = 'card';
   var L = LEVELS[S.level];
-  var html = '<div class="cardKicker">Level '+(S.level+1)+' of '+LEVELS.length+'</div>'
+  var check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 L9.5 18 L20 6.5" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var shardKey = 'shard'+L.v;
+  var resume = (S.resumeFrom !== null && S.resumeFrom !== undefined);
+  var html = '<div class="cardKicker">Level '+(S.level+1)+' of '+LEVELS.length+' &middot; Underground</div>'
     + '<h1 class="cardTitle">Fill both bins</h1>'
     + '<p class="cardSub">Tap what the bins ask for. Each tap costs a move.</p>'
-    + '<div class="chips">'+L.bins.map(function(b){
-        return '<span class="chip"><span class="ci">'+ART[b.type]+'</span>'+b.need+' '+NAMES[b.type].toLowerCase()+'</span>';
-      }).join('')+'</div>'
+    + '<div class="chips">'
+    +   '<span class="chip"><span class="ci">'+sprite('root')+'</span>'+L.r+' roots</span>'
+    +   '<span class="chip"><span class="ci">'+sprite('gem')+'</span>'+L.g+' gems</span>'
+    + '</div>'
     + '<div class="warnBox">'
     +   '<div class="warnHead">Watch out for these</div>'
     +   '<div class="warnRow">'
-    +     '<div class="warnItem"><span class="wi">'+ART.gem+'</span><span class="wl">Gem<span>worth 1</span></span></div>'
-    +     '<div class="warnItem"><span class="wi">'+ART.shard+'</span><span class="wl">Shard<span>-1 move</span></span></div>'
+    +     '<div class="warnItem"><span class="wi">'+sprite('gem')+'</span><span class="wl">Gem<span>worth 1</span></span></div>'
+    +     '<div class="warnItem"><span class="wi">'+sprite(shardKey)+'</span><span class="wl">Shard<span>-1 move</span></span></div>'
     +   '</div>'
     +   '<p class="warnTip">The gem sparkles. The shard is cracked glass and only costs you a move.</p>'
     + '</div>'
-    + '<button class="btn" id="startBtn" type="button">Start &middot; '+L.moves+' moves</button>';
+    + '<button class="btn" id="startBtn" type="button">Start &middot; '+L.moves+' moves</button>'
+    + (S.level > 0 ? '<button class="btn ghostBtn" id="restartBtn" type="button">Back to level 1</button>' : '');
   showCard(html);
   document.getElementById('startBtn').addEventListener('click', beginPlay);
+  var rb = document.getElementById('restartBtn');
+  if(rb) rb.addEventListener('click', function(){ clearProgress(); S.maxLevel = 0; S.level = 0; loadLevel(); });
 }
 
-function beginPlay(){
-  S.phase = 'playing';
-  hideCard();
-}
+function beginPlay(){ S.phase = 'playing'; hideCard(); }
 
 function win(){
   S.phase = 'won';
-  S.cleared = Math.max(S.cleared, S.level+1);
+  S.maxLevel = Math.max(S.maxLevel, S.level);
+  saveProgress();
   var last = (S.level === LEVELS.length-1);
   var check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5 L9.5 18 L20 6.5" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var html = '<div class="winMark">'+check+'</div>'
-    + '<div class="cardKicker">'+(last?'All levels':'Level '+(S.level+1))+'</div>'
-    + '<h1 class="cardTitle">'+(last ? 'You reached the surface' : 'Bins full')+'</h1>'
+    + '<div class="cardKicker">'+(last?'Underground':'Level '+(S.level+1))+'</div>'
+    + '<h1 class="cardTitle">'+(last ? 'You cleared the underground' : 'Bins full')+'</h1>'
     + '<div class="statLine">'
     +   '<div class="stat"><span class="sv">'+S.moves+'</span><span class="sl">'+(S.moves===1?'move left':'moves left')+'</span></div>'
     +   '<div class="stat"><span class="sv">'+(S.level+1)+'/'+LEVELS.length+'</span><span class="sl">level</span></div>'
@@ -617,7 +632,7 @@ function win(){
     + '<button class="btn" id="nextBtn" type="button">'+(last?'Play again from level 1':'Next level')+'</button>';
   showCard(html);
   document.getElementById('nextBtn').addEventListener('click', function(){
-    if(last){ S.level = 0; }
+    if(last){ clearProgress(); S.level = 0; S.maxLevel = 0; }
     else { S.level++; }
     loadLevel();
   });
@@ -626,7 +641,7 @@ function win(){
 
 function lose(){
   S.phase = 'lost';
-  var html = '<div class="cardKicker">Level '+(S.level+1)+'</div>'
+  var html = '<div class="cardKicker">Level '+(S.level+1)+' of '+LEVELS.length+'</div>'
     + '<h1 class="cardTitle">Out of moves</h1>'
     + '<p class="cardSub">Still needed: '+missingText()+'.</p>'
     + '<div class="statLine">'
@@ -639,12 +654,12 @@ function lose(){
   buzz([30,60,30]);
 }
 
-/* ============ level flow ============ */
+/* ---------- flow ---------- */
 function loadLevel(){
   var L = LEVELS[S.level];
   S.moves = L.moves;
   S.items = [];
-  renderDots();
+  renderHud();
   renderMoves(false);
   buildBins(L);
   fitScene();
@@ -652,26 +667,31 @@ function loadLevel(){
   startCard();
 }
 
-window.addEventListener('resize', function(){
-  fitScene();
-});
-window.addEventListener('orientationchange', function(){
-  setTimeout(fitScene, 220);
-});
+window.addEventListener('resize', function(){ fitScene(); });
+window.addEventListener('orientationchange', function(){ setTimeout(fitScene, 220); });
 
-/* debug/automation hook (harmless in production) */
+/* automation hook */
 window.__game = {
   state:function(){
     return {
-      level:S.level, moves:S.moves, phase:S.phase,
+      level:S.level, moves:S.moves, phase:S.phase, total:LEVELS.length,
       bins:S.bins.map(function(b){return {type:b.type,need:b.need,got:b.got};}),
       items:S.items.map(function(i){return {type:i.type,taken:i.taken};}),
-      cleared:S.cleared
+      buried:S.items.filter(function(i){
+        var m = i.el.querySelector('.mound'); return !!m;
+      }).length,
+      decoys:S.items.filter(function(i){return i.type.indexOf('shard')===0;}).length,
+      shardVariant:(S.items.filter(function(i){return i.type.indexOf('shard')===0;})[0]||{type:''}).type
     };
   },
-  start:beginPlay
+  start:beginPlay,
+  goto:function(n){ S.level = Math.max(0, Math.min(LEVELS.length-1, n)); loadLevel(); }
 };
 
+S.maxLevel = loadProgress();
+S.level = S.maxLevel;
+S.resumeFrom = S.maxLevel > 0 ? S.maxLevel : null;
+lvTotalEl.textContent = String(LEVELS.length);
 loadLevel();
 })();
 </script>
