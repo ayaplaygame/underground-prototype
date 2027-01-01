@@ -64,6 +64,10 @@ body{
   box-shadow:inset 0 0 0 3px #2b1a0c, 0 12px 26px rgba(70,45,20,.22);
   flex:none;
 }
+#scene::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:22px;z-index:30;
+  box-shadow:inset 0 0 46px rgba(0,0,0,.42), inset 0 14px 26px rgba(0,0,0,.22);
+}
 .pebble{position:absolute;border-radius:50%;background:#54381c;opacity:.5;pointer-events:none}
 .rock{position:absolute;pointer-events:none;background:#3c2716;border-radius:46% 54% 58% 42% / 52% 44% 56% 48%;opacity:.85}
 .strata{position:absolute;left:0;width:100%;pointer-events:none;background:linear-gradient(180deg,rgba(255,205,150,0) 0%,rgba(255,205,150,.055) 45%,rgba(255,205,150,0) 100%)}
@@ -82,7 +86,7 @@ body{
   position:absolute;left:50%;bottom:-3%;width:142%;
   background:linear-gradient(180deg,#7d5731 0%,#65431f 55%,#4a2f14 100%);
   border-radius:50% 50% 46% 46% / 64% 64% 36% 36%;
-  box-shadow:inset 0 -3px 0 rgba(0,0,0,.16), 0 -1px 0 rgba(255,205,150,.13);
+  box-shadow:inset 0 2px 0 rgba(255,214,160,.22), inset 0 -4px 0 rgba(0,0,0,.22), 0 -1px 0 rgba(255,205,150,.12);
   pointer-events:none;
 }
 .item.picked{transform:translate(-50%,-50%) scale(1.32);opacity:0;pointer-events:none}
@@ -105,7 +109,7 @@ body{
   background:var(--card);border:2px solid var(--line);border-radius:16px;
   padding:8px 11px;transition:border-color .2s ease,background .2s ease,transform .2s ease;
 }
-.bin .binIcon{width:28px;height:28px;flex:none}
+.bin .binIcon{width:34px;height:34px;flex:none;background:#f1e7d7;border-radius:10px;padding:4px}
 .bin .binIcon svg,.bin .binIcon img{display:block;width:100%;height:100%}
 .binBody{flex:1;min-width:0}
 .binTop{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
@@ -206,47 +210,60 @@ body{
 var SPRITES = {root:'', gem:'', shard1:'', shard2:'', shard3:''};
 
 var ART = {
+  /* root: taproot with side shoots, three flat tones */
   root:'<svg viewBox="0 0 100 100" aria-hidden="true">'
-    +'<path d="M50 6 C57 20 61 33 60 50 C59 68 55 82 50 95 C45 82 41 68 40 50 C39 33 43 20 50 6 Z" fill="#dd9040"/>'
-    +'<path d="M50 6 C56 22 58 38 56 56 C55 72 52 84 50 95 C45 82 41 68 40 50 C39 33 43 20 50 6 Z" fill="#b06f2b" opacity="0.55"/>'
-    +'<path d="M50 34 C41 37 33 45 27 58 C36 54 45 50 51 47 Z" fill="#c87f33"/>'
-    +'<path d="M50 52 C59 55 67 63 73 76 C64 71 56 67 50 64 Z" fill="#c87f33"/>'
-    +'<path d="M46 14 C47 22 48 30 48 38" stroke="#f3c489" stroke-width="3" stroke-linecap="round" opacity="0.65" fill="none"/>'
+    +'<path d="M50 7 C58 19 62 31 61 45 C60 61 56 77 51 91 C50 94 48 94 47 91 C42 77 38 61 37 45 C36 31 40 19 50 7 Z" fill="#e09a4a"/>'
+    +'<path d="M50 7 C58 19 62 31 61 45 C60 61 56 77 51 91 C50 94 49 94 49 91 C50 77 52 59 51 43 C50 29 52 17 50 7 Z" fill="#c0742c"/>'
+    +'<path d="M50 7 C44 17 41 29 41 43 C41 55 44 69 47 83 C44 69 42 55 43 43 C44 29 46 17 50 7 Z" fill="#f2b972"/>'
+    +'<path d="M50 31 C42 33 34 41 29 54 C38 49 46 45 52 43 Z" fill="#d98a3e"/>'
+    +'<path d="M50 51 C58 53 66 61 71 74 C63 68 55 64 49 61 Z" fill="#d98a3e"/>'
+    +'<path d="M46 15 C45 23 45 31 46 39" stroke="#fbd7a4" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.8"/>'
+    +'<circle cx="42" cy="69" r="1.7" fill="#8a5322" opacity="0.45"/>'
+    +'<circle cx="58" cy="61" r="1.4" fill="#8a5322" opacity="0.4"/>'
     +'</svg>',
 
+  /* gem: brilliant cut, crown + pavilion, hard sparkle */
   gem:'<svg viewBox="0 0 100 100" aria-hidden="true">'
-    +'<path d="M50 16 L76 42 L50 92 L24 42 Z" fill="#3ec5e0"/>'
-    +'<path d="M50 16 L76 42 L50 92 Z" fill="#1b93b0" opacity="0.62"/>'
-    +'<path d="M24 42 L76 42" stroke="#d8f6ff" stroke-width="3.2" opacity="0.85"/>'
-    +'<path d="M50 16 L37 42 L50 92" stroke="#d8f6ff" stroke-width="2.4" opacity="0.5" fill="none"/>'
-    +'<path d="M50 16 L63 42" stroke="#d8f6ff" stroke-width="2.4" opacity="0.5" fill="none"/>'
-    +'<path d="M79 9 l2.6 6.4 6.4 2.6 -6.4 2.6 -2.6 6.4 -2.6 -6.4 -6.4 -2.6 6.4 -2.6 Z" fill="#ffffff"/>'
-    +'<path d="M14 62 l1.7 4.1 4.1 1.7 -4.1 1.7 -1.7 4.1 -1.7 -4.1 -4.1 -1.7 4.1 -1.7 Z" fill="#ffffff" opacity="0.75"/>'
+    +'<path d="M22 40 L78 40 L50 92 Z" fill="#1b93b0"/>'
+    +'<path d="M22 40 L50 40 L50 92 Z" fill="#27b0cd"/>'
+    +'<path d="M50 40 L78 40 L50 92 Z" fill="#147d99"/>'
+    +'<path d="M30 17 L70 17 L78 40 L22 40 Z" fill="#4fd0e8"/>'
+    +'<path d="M30 17 L50 17 L50 40 L22 40 Z" fill="#74def2"/>'
+    +'<path d="M50 17 L70 17 L78 40 L50 40 Z" fill="#3cc2de"/>'
+    +'<path d="M22 40 L78 40" stroke="#cdf4ff" stroke-width="2.4" opacity="0.9"/>'
+    +'<path d="M35 21 L48 21 L44 33 L32 33 Z" fill="#ffffff" opacity="0.5"/>'
+    +'<path d="M80 9 l2.8 6.8 6.8 2.8 -6.8 2.8 -2.8 6.8 -2.8 -6.8 -6.8 -2.8 6.8 -2.8 Z" fill="#ffffff"/>'
+    +'<path d="M15 60 l1.8 4.4 4.4 1.8 -4.4 1.8 -1.8 4.4 -1.8 -4.4 -4.4 -1.8 4.4 -1.8 Z" fill="#ffffff" opacity="0.8"/>'
     +'</svg>',
 
-  /* shard variants: 1 obvious -> 3 closest to a gem */
+  /* shard 1: obvious cracked glass */
   shard1:'<svg viewBox="0 0 100 100" aria-hidden="true">'
-    +'<path d="M48 14 L75 41 L55 90 L27 45 Z" fill="#a9bdc9"/>'
-    +'<path d="M48 14 L75 41 L55 90 Z" fill="#7d95a4" opacity="0.6"/>'
-    +'<path d="M48 14 L56 41 L44 58 L52 78" stroke="#5d707c" stroke-width="4.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'
-    +'<path d="M62 24 L56 34 L63 40" stroke="#5d707c" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>'
-    +'<path d="M43 22 L36 40" stroke="#e9f2f7" stroke-width="3" fill="none" opacity="0.55" stroke-linecap="round"/>'
+    +'<path d="M48 12 L74 40 L56 90 L28 46 Z" fill="#a9bdc9"/>'
+    +'<path d="M48 12 L74 40 L56 90 Z" fill="#8ba4b2"/>'
+    +'<path d="M48 12 L28 46 L56 90 Z" fill="#c2d2db"/>'
+    +'<path d="M48 12 L57 40 L45 58 L53 78" stroke="#5d707c" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'
+    +'<path d="M63 24 L57 33 L64 39" stroke="#5d707c" stroke-width="2.8" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity="0.85"/>'
+    +'<path d="M43 22 L36 40" stroke="#eef6fa" stroke-width="2.6" fill="none" opacity="0.5" stroke-linecap="round"/>'
     +'</svg>',
 
+  /* shard 2: bluer, thinner crack, faint glint */
   shard2:'<svg viewBox="0 0 100 100" aria-hidden="true">'
-    +'<path d="M49 14 L76 41 L54 90 L26 44 Z" fill="#9dc0cf"/>'
-    +'<path d="M49 14 L76 41 L54 90 Z" fill="#6f95a6" opacity="0.58"/>'
-    +'<path d="M49 14 L57 41 L45 58 L53 78" stroke="#5d7683" stroke-width="3.6" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'
-    +'<path d="M44 22 L37 40" stroke="#eaf4f9" stroke-width="3" fill="none" opacity="0.6" stroke-linecap="round"/>'
-    +'<path d="M78 12 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6 Z" fill="#ffffff" opacity="0.55"/>'
+    +'<path d="M49 12 L76 40 L55 90 L27 45 Z" fill="#9dc0cf"/>'
+    +'<path d="M49 12 L76 40 L55 90 Z" fill="#7ba0b2"/>'
+    +'<path d="M49 12 L27 45 L55 90 Z" fill="#b8d3de"/>'
+    +'<path d="M49 12 L58 40 L46 58 L54 78" stroke="#5d7683" stroke-width="3.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>'
+    +'<path d="M44 22 L37 40" stroke="#eaf4f9" stroke-width="2.6" fill="none" opacity="0.55" stroke-linecap="round"/>'
+    +'<path d="M79 12 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6 Z" fill="#ffffff" opacity="0.5"/>'
     +'</svg>',
 
+  /* shard 3: closest to a gem, crack is the only tell */
   shard3:'<svg viewBox="0 0 100 100" aria-hidden="true">'
-    +'<path d="M50 15 L77 42 L53 91 L25 43 Z" fill="#8fc2d6"/>'
-    +'<path d="M50 15 L77 42 L53 91 Z" fill="#5f8fa3" opacity="0.55"/>'
-    +'<path d="M50 15 L58 42 L46 59 L54 79" stroke="#547485" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>'
-    +'<path d="M24 43 L77 42" stroke="#dcf2fa" stroke-width="2" opacity="0.45"/>'
-    +'<path d="M79 11 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 Z" fill="#ffffff" opacity="0.8"/>'
+    +'<path d="M50 14 L77 41 L53 91 L25 43 Z" fill="#8fc2d6"/>'
+    +'<path d="M50 14 L77 41 L53 91 Z" fill="#6d9cb0"/>'
+    +'<path d="M50 14 L25 43 L53 91 Z" fill="#a9d3e2"/>'
+    +'<path d="M25 43 L77 41" stroke="#dcf2fa" stroke-width="1.8" opacity="0.4"/>'
+    +'<path d="M50 14 L59 41 L47 59 L55 79" stroke="#547485" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity="0.9"/>'
+    +'<path d="M79 10 l2.2 5.4 5.4 2.2 -5.4 2.2 -2.2 5.4 -2.2 -5.4 -5.4 -2.2 5.4 -2.2 Z" fill="#ffffff" opacity="0.85"/>'
     +'</svg>'
 };
 
