@@ -79,7 +79,25 @@ body {
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 
-	</head>
+	<script>
+/* serve the engine compressed: decompress index.wasm.gz in the browser */
+(function(){
+  var orig = window.fetch;
+  window.fetch = function(input, init){
+    var url = (typeof input === 'string') ? input : (input && input.url) || '';
+    if (url.indexOf('index.wasm') !== -1 && url.indexOf('.gz') === -1) {
+      return orig.call(this, 'index.wasm.gz', {cache: 'no-store'}).then(function(r){
+        if (!r.ok) throw new Error('engine download failed: ' + r.status);
+        if (typeof DecompressionStream === 'undefined') return r;
+        var stream = r.body.pipeThrough(new DecompressionStream('gzip'));
+        return new Response(stream, {headers: {'Content-Type': 'application/wasm'}});
+      });
+    }
+    return orig.apply(this, arguments);
+  };
+})();
+</script>
+</head>
 	<body>
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
